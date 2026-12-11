@@ -19,7 +19,10 @@ def log_event(user: str, event: str, **detail):
 def run(staff_id: str | None = None, limit: int = 10, requested_by: str = "system") -> dict:
     run_id = f"run_{uuid.uuid4().hex[:8]}"
     roles = {r["id"]: r["role"] for r in db.query("select id, role from staff")}
-    pending = {r["donor_id"] for r in db.query("select donor_id from drafts where status='pending'")}
+    # skip donors already in the queue or followed up in the last 30 days
+    pending = {r["donor_id"] for r in db.query(
+        "select donor_id from drafts where status in ('pending','blocked') "
+        "or (status in ('approved','edited') and reviewed_at > now() - interval '30 days')")}
     cands = [c for c in select_candidates(staff_id, limit * 2) if c.donor_id not in pending][:limit]
     summary = {"selected": len(cands), "queued": 0, "blocked": 0, "retried": 0}
     for c in cands:
@@ -62,6 +65,8 @@ def review(draft_id: str, action: str, reviewer: str, subject: str | None = None
         db.execute("insert into contacts (id, donor_id, staff_id, contact_date, contact_type, notes) "
                    "values (%s,%s,%s,current_date,'email',%s)",
                    (f"c_{uuid.uuid4().hex[:10]}", d["donor_id"], d["staff_id"], f"Follow-up: {subject}"))
+        if d["reason_code"] == "THANK_YOU_MISSING" and d["facts"].get("gift_id"):
+            db.execute("update gifts set thank_you_sent_on=current_date where id=%s", (d["facts"]["gift_id"],))
     log_event(reviewer, f"draft_{status}", draft_id=draft_id, reason_code=d["reason_code"], rating=rating,
               seconds_in_queue=None)
     return {"id": draft_id, "status": status}
