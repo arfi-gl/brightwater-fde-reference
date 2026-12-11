@@ -2,6 +2,11 @@
 
 Run:  streamlit run week09_child_updates/review_app.py
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # streamlit run puts only this folder on the path
+
 from pathlib import Path
 
 import streamlit as st
@@ -22,8 +27,8 @@ items = db.query("""select q.*, k.first_name, k.house, d.first_name || ' ' || d.
                     order by q.status desc, q.created_at""")
 if not items:
     st.info("Queue is empty. Prepare this month's updates from the sidebar.")
-for it in items:
-    with st.expander(f"{it['first_name']} ({it['house']}) to {it['sponsor']} [{it['status']}]"):
+for i, it in enumerate(items):
+    with st.expander(f"{it['first_name']} ({it['house']}) to {it['sponsor']} [{it['status']}]", expanded=i == 0):
         left, right = st.columns([2, 1])
         with left:
             if it["status"] == "blocked":

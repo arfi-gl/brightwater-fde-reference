@@ -2,6 +2,11 @@
 
 Run:  streamlit run week03_04_value_adoption/dashboard.py
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # streamlit run puts only this folder on the path
+
 import pandas as pd
 import streamlit as st
 

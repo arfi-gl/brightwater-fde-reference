@@ -3,6 +3,11 @@ API_URL and APP_TOKEN pointing at the Render API.
 
 Run:  streamlit run week02_workflow/review_app.py
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # streamlit run puts only this folder on the path
+
 import os
 
 import httpx
@@ -54,8 +59,8 @@ with tab_pending:
     items = api("GET", "/queue", params={**params, "status": "pending"})
     if not items:
         st.info("Nothing waiting. Generate this week's list from the sidebar.")
-    for d in items:
-        with st.expander(f"{d['donor_name']}: {d['reason']}"):
+    for i, d in enumerate(items):
+        with st.expander(f"{d['donor_name']}: {d['reason']}", expanded=i == 0):
             for flag in d["facts"].get("flags", []):
                 st.caption(f"⚠ {flag}")
             subject = st.text_input("Subject", d["subject"], key=f"s{d['id']}")
