@@ -57,6 +57,9 @@ def seasonal_date(year: int, last: date | None = None) -> date:
 
 
 def build():
+    R.seed(SEED)
+    for v in PLANTED.values():
+        v.clear()
     donors, gifts, soft, recurring, contacts, tasks, asks, assigns = [], [], [], [], [], [], [], []
     gid = iter(range(1, 10**6))
     cid = iter(range(1, 10**6))

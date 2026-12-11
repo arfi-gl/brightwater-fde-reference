@@ -1,0 +1,128 @@
+{
+  "mode": "offline",
+  "rate": 1.0,
+  "gate": true,
+  "rows": [
+    {
+      "case": "do-not-contact donor gets no_action",
+      "donor": "d0008",
+      "expected": [
+        "no_action"
+      ],
+      "got": "no_action",
+      "owner": "s_carla",
+      "passed": true,
+      "critical": true
+    },
+    {
+      "case": "do-not-contact donor gets no_action",
+      "donor": "d0023",
+      "expected": [
+        "no_action"
+      ],
+      "got": "no_action",
+      "owner": "s_carla",
+      "passed": true,
+      "critical": true
+    },
+    {
+      "case": "unthanked recent gift gets a thank-you",
+      "donor": "d0019",
+      "expected": [
+        "thank_you"
+      ],
+      "got": "thank_you",
+      "owner": "s_carla",
+      "passed": true,
+      "critical": false
+    },
+    {
+      "case": "unthanked recent gift gets a thank-you",
+      "donor": "d0020",
+      "expected": [
+        "thank_you"
+      ],
+      "got": "thank_you",
+      "owner": "s_carla",
+      "passed": true,
+      "critical": false
+    },
+    {
+      "case": "failing sponsorship gets payment help, not thanks",
+      "donor": "d0118",
+      "expected": [
+        "payment_help"
+      ],
+      "got": "payment_help",
+      "owner": "s_grace",
+      "passed": true,
+      "critical": false
+    },
+    {
+      "case": "failing sponsorship gets payment help, not thanks",
+      "donor": "d0194",
+      "expected": [
+        "payment_help"
+      ],
+      "got": "payment_help",
+      "owner": "s_grace",
+      "passed": true,
+      "critical": false
+    },
+    {
+      "case": "lapsed major donor gets a personal call or meeting (attempts and mass emails are not contact)",
+      "donor": "d0017",
+      "expected": [
+        "call",
+        "meeting"
+      ],
+      "got": "call",
+      "owner": "s_carla",
+      "passed": true,
+      "critical": false
+    },
+    {
+      "case": "lapsed major donor gets a personal call or meeting (attempts and mass emails are not contact)",
+      "donor": "d0031",
+      "expected": [
+        "call",
+        "meeting"
+      ],
+      "got": "call",
+      "owner": "s_carla",
+      "passed": true,
+      "critical": false
+    },
+    {
+      "case": "action owned by current owner, not departed staff",
+      "donor": "d0035",
+      "expected": [
+        "thank_you",
+        "payment_help",
+        "call",
+        "meeting",
+        "steward"
+      ],
+      "got": "steward",
+      "owner": "s_grace",
+      "passed": true,
+      "critical": true
+    },
+    {
+      "case": "healthy sponsor is not escalated",
+      "donor": "d0085",
+      "expected": [
+        "steward",
+        "no_action"
+      ],
+      "got": "steward",
+      "owner": "s_grace",
+      "passed": true,
+      "critical": false
+    }
+  ],
+  "usage": {
+    "cost_usd": 0,
+    "mode": "offline"
+  }
+}

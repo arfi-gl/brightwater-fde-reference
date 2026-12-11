@@ -1,0 +1,6 @@
+.git
+.env
+traces
+evals
+__pycache__
+data/csv
