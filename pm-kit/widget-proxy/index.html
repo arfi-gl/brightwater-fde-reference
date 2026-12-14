@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__TITLE__</title>
+  <!-- Langflow's chat widget. Pin a commit rather than @main before the course runs. -->
+  <script src="https://cdn.jsdelivr.net/gh/langflow-ai/langflow-embedded-chat@main/dist/build/static/js/bundle.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1rem; color: #1f2933; }
+    h1 { font-size: 1.5rem; }
+    p { line-height: 1.5; }
+    .note { background: #f5f7fa; border-left: 4px solid #3e7cb1; padding: .75rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>__TITLE__</h1>
+  <p>Ask for this week's donor follow-ups. The assistant drafts letters; a staff member checks and sends every one.</p>
+  <p class="note">Brightwater Children's Trust is fictional. Every donor and gift here is synthetic.</p>
+  <!-- host_url is this page's own server, which holds the Langflow key. Never put api_key here. -->
+  <langflow-chat id="chat" flow_id="__FLOW_ID__" window_title="Brightwater follow-ups"
+                 chat_position="bottom-right"></langflow-chat>
+  <script>document.getElementById("chat").setAttribute("host_url", window.location.origin);</script>
+</body>
+</html>
