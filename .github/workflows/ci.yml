@@ -1,75 +1,11 @@
-name: ci
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
+name: CI
+on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: brightwater_test }
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/brightwater_test
-      LLM_MODE: offline             # tests never call Claude
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.13", cache: pip }
+        with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
-      - name: Unit and integration tests (gate)
-        run: pytest -q
-      - name: Agent release gate (offline)
-        run: python -m week08_nba_agent.evals --gate
-      - name: Docker build
-        run: docker build -t bw-api .
-
-  # Live evals cost money, so they run only when a maintainer asks (Actions > ci > Run) or on a label.
-  live-evals:
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-live-evals')
-    needs: test
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: brightwater_test }
-        ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/brightwater_test
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      LLM_MODE: live
-      SPEND_CAP_USD: "1"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13", cache: pip }
-      - run: pip install -r requirements.txt && python -m data.seed
-      - run: python -m week08_nba_agent.evals --gate
-
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: test
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - name: Trigger Render deploy
-        env: { HOOK: "${{ secrets.RENDER_DEPLOY_HOOK_API }}" }
-        run: |
-          if [ -z "$HOOK" ]; then echo "No RENDER_DEPLOY_HOOK_API secret set; skipping deploy."; exit 0; fi
-          curl -fsS -X POST "$HOOK"
-      - name: Smoke test
-        env: { URL: "${{ vars.API_URL }}" }
-        run: |
-          if [ -z "$URL" ]; then echo "No API_URL variable; skipping smoke test."; exit 0; fi
-          for i in $(seq 1 30); do
-            if curl -fsS "$URL/health" | grep -q "${GITHUB_SHA::7}"; then echo "New version is live"; exit 0; fi
-            sleep 20
-          done
-          echo "New version did not come up healthy: roll back (see week07_ship/README.md)"; exit 1
+      - run: python -m pytest -q

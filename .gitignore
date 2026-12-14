@@ -1,6 +1,6 @@
+.env
+.streamlit/secrets.toml
+brightwater.db
 __pycache__/
 *.pyc
-.env
-traces/
-data/csv/
-.venv/
+.pytest_cache/
