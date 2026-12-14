@@ -11,3 +11,4 @@ psycopg[binary]==3.3.10
 pydantic==2.14.4
 streamlit==1.68.0
 pytest==9.2.0
+pyyaml==6.0.3

@@ -9,6 +9,7 @@ from datetime import timedelta
 
 from bw import config, db
 
+MAJOR_DONOR_MIN = 5000                         # 24-month giving that makes a lapsed donor a priority
 MEANINGFUL = ("call", "meeting", "email")      # not attempt, mass_email, or imported touchpoints
 NICK = {"bob": "robert", "bill": "william", "peggy": "margaret", "liz": "elizabeth", "rick": "richard",
         "joe": "joseph", "mike": "michael", "jen": "jennifer", "tom": "thomas", "pat": "patricia"}
@@ -129,7 +130,7 @@ def select_candidates(staff_id: str | None = None, limit: int = 20, as_of=None) 
         elif any(p["donor_id"] in ids for p in failing):
             p = next(p for p in failing if p["donor_id"] in ids)
             reason = ("RECURRING_FAILED", dict(amount=float(p["amount"]), date=str(p["last_failed_on"])))
-        elif giving.get(k, 0) >= 5000 and (lc is None or (as_of - lc).days > 90):
+        elif giving.get(k, 0) >= MAJOR_DONOR_MIN and (lc is None or (as_of - lc).days > 90):
             reason = ("LAPSED_MAJOR", dict(amount=round(giving[k], 2), date=str(lc) if lc else "never"))
         else:
             a = next((a for a in asks if a["donor_id"] in ids

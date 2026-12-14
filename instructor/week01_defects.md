@@ -15,7 +15,7 @@ Learners should find most of these by using the deployed app and profiling the d
 | 9 | Full donor records and prompts are printed to logs | `print("DRAFTING FOR", ...)` | Render logs | PII in logs |
 | 10 | Draft is regenerated for every page load (no caching, no queue) | `home()` | token logs in `llm_calls` | Cost grows with every refresh |
 
-Grading (Week 2 fixes): defects 1-8 are graded; 9-10 are bonus. The Streamlit review screen is supplied pre-built, so defect 8 is fixed by routing drafts through the review queue, not by building a UI.
+Grading (Week 2 fixes): defects 1-8 are graded; 10 is a bonus. Defect 9 (donor records in the logs) is the hands-on demo defect: logged on screen in Week 1 (D3) and fixed on screen in Week 2 (D1), so it is not graded. The Streamlit review screen is supplied pre-built, so defect 8 is fixed by routing drafts through the review queue, not by building a UI.
 
 Data issues that are not code bugs, which learners should also log in the discovery brief: 14 recent gifts with no thank-you, 9 failing recurring plans, 22 donors still showing Peter as owner, 6 open tasks still owned by Peter, and the one-off 2025 capital gift in Ben Adeyemi's portfolio.
 

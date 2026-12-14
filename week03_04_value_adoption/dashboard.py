@@ -11,6 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from bw import db
+from week03_04_value_adoption.adoption import adoption_summary
 
 st.set_page_config(page_title="Brightwater adoption", layout="wide")
 st.title("Follow-up assistant: adoption and value")
@@ -25,17 +26,20 @@ if drafts.empty:
     st.stop()
 
 reviewed = drafts[drafts.status.isin(["approved", "edited", "rejected"])]
-sent = drafts[drafts.status.isin(["approved", "edited"])]
+summary = adoption_summary()
 c = st.columns(6)
-c[0].metric("Active users (7 days)", events[events.ts > events.ts.max() - pd.Timedelta(days=7)].user_name.nunique())
-c[1].metric("Drafts generated", len(drafts))
-c[2].metric("Sent", len(sent))
-c[3].metric("Edited before sending", f"{(drafts.status == 'edited').sum() / max(len(sent), 1):.0%}")
-c[4].metric("Rejected", f"{(drafts.status == 'rejected').sum() / max(len(reviewed), 1):.0%}")
-c[5].metric("Avg usefulness (1-5)", f"{reviewed.feedback_rating.dropna().mean():.1f}" if len(reviewed) else "-")
+c[0].metric("Active users (7 days)", summary["active_users"])
+c[1].metric("Drafts generated", summary["generated"])
+c[2].metric("Sent", summary["sent"])
+c[3].metric("Edited before sending", f"{summary['edited_share']:.0%}")
+c[4].metric("Rejected", f"{summary['rejected_share']:.0%}")
+c[5].metric("Avg usefulness (1-5)", f"{summary['avg_rating']:.1f}" if summary["avg_rating"] else "-")
 if cost["off"]:
     st.caption("Some Claude calls ran in offline mode; cost figures exclude them.")
 st.caption(f"Claude spend so far: ${float(cost['usd']):.2f} across {cost['n']} calls")
+
+st.subheader("Funnel by portfolio owner")
+st.dataframe(pd.DataFrame(summary["funnel"]), width="stretch")
 
 st.subheader("Who is using it")
 by_user = (events.groupby("user_name").agg(sessions=("event", "count"), last_seen=("ts", "max"))
