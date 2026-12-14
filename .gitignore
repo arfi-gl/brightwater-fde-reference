@@ -4,3 +4,4 @@ __pycache__/
 traces/
 data/csv/
 .venv/
+data/photos/cleared/

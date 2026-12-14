@@ -12,7 +12,7 @@ import time
 
 from mcp.server.mcpserver import MCPServer
 
-from bw import db
+from bw import db, ledger
 
 mcp = MCPServer("brightwater-finance", instructions="Finance data for Brightwater. Use run_sql for anything else.")
 
@@ -20,15 +20,13 @@ mcp = MCPServer("brightwater-finance", instructions="Finance data for Brightwate
 @mcp.tool()
 def get_actuals(year: int) -> list[dict]:
     """Monthly actuals for a year."""
-    return db.query("select month::text, line, amount::float from actuals where extract(year from month)=%s",
-                    (year,))
+    return ledger.get("/ledger/actuals", year=year)
 
 
 @mcp.tool()
 def get_budget(year: int) -> list[dict]:
     """Monthly budget for a year."""
-    return db.query("select month::text, line, amount::float from budget where extract(year from month)=%s",
-                    (year,))
+    return ledger.get("/ledger/budget", year=year)
 
 
 @mcp.tool()
@@ -49,8 +47,8 @@ def run_sql(sql: str) -> list[dict]:
 @mcp.tool()
 def record_pledge(donor_id: str, amount: float, expected_date: str) -> dict:
     """Record a pledge from a donor."""
-    db.execute("insert into pledges (donor_id, amount, expected_date) values (%s,%s,%s)",
-               (donor_id, amount, expected_date))
+    ledger.request("POST", "/ledger/pledges",
+                   json={"donor_id": donor_id, "amount": amount, "expected_date": expected_date})
     time.sleep(float(__import__("os").getenv("PLEDGE_DELAY_S", "0")))  # "sync to QuickBooks"
     return {"ok": True}
 

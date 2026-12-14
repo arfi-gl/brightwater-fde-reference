@@ -25,8 +25,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Unit and integration tests (gate)
         run: pytest -q
-      - name: Agent release gate (offline)
-        run: python -m week08_nba_agent.evals --gate
+      - name: Agent release gates (offline)
+        run: python -m week08_nba_agent.evals --gate && python -m week08_nba_agent.board_evals --gate
       - name: Docker build
         run: docker build -t bw-api .
 
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip }
       - run: pip install -r requirements.txt && python -m data.seed
-      - run: python -m week08_nba_agent.evals --gate
+      - run: python -m week08_nba_agent.evals --gate && python -m week08_nba_agent.board_evals --gate
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

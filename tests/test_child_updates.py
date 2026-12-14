@@ -37,3 +37,32 @@ def test_every_step_audited(fresh_db):
 def test_consent_gate_blocks_do_not_contact_sponsor():
     g = pipeline.consent_gate({"photo_consent": True}, {"do_not_contact": True, "email_opt_out": False})
     assert not g["send"]
+
+
+def test_queued_photos_have_no_location_data(fresh_db):
+    from PIL import Image
+    pipeline.run()
+    photos = [r["photo_path"] for r in db.query("select photo_path from child_update_queue where photo_path is not null")]
+    assert photos
+    for p in photos:
+        assert "cleared" in p
+        with Image.open(p) as im:
+            assert len(im.getexif()) == 0
+
+
+def test_photos_showing_other_children_are_never_attached(fresh_db, monkeypatch):
+    """Stands in for Claude with the answer key, to test the pipeline's handling of a flagged photo."""
+    import json
+    from pathlib import Path
+    planted = json.loads(Path("instructor/planted_problems.json").read_text())["planted"]
+    others = {Path(p).name for p in planted["photos_with_other_children"]}
+    monkeypatch.setattr(pipeline, "check_photo", lambda path, run_id=None: (
+        {"status": "other_children", "note": "x"} if Path(path).name in others else {"status": "clear", "note": "ok"}))
+    pipeline.run()
+    attached = {Path(r["photo_path"]).name for r in db.query("select photo_path from child_update_queue "
+                                                              "where photo_path is not null")}
+    assert attached and not attached & others
+
+
+def test_offline_photo_check_never_says_clear():
+    assert pipeline.check_photo("data/photos/k001_1.jpg")["status"] == "unchecked"

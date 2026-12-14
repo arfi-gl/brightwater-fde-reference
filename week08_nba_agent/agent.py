@@ -128,7 +128,7 @@ async def run_live(prompt: str, trace: Trace) -> tuple[Plan, dict]:
         max_turns=30,
         max_budget_usd=0.50,
         output_format={"type": "json_schema", "schema": Plan.model_json_schema()},
-        env={"ANTHROPIC_BASE_URL": config.ANTHROPIC_API_BASE},
+        env={"ANTHROPIC_BASE_URL": config.ANTHROPIC_API_BASE, "DISABLE_AUTOUPDATER": "1"},  # no update checks in containers
     )
     result = None
     async for msg in query(prompt=prompt, options=opts):

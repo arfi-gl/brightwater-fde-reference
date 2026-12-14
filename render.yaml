@@ -25,12 +25,29 @@ services:
       - { key: LANGFUSE_PUBLIC_KEY, sync: false }
       - { key: LANGFUSE_SECRET_KEY, sync: false }
       - { key: LANGFUSE_HOST, value: https://cloud.langfuse.com }
+      - { key: FINANCE_MCP_URL, sync: false }   # https://<bw-finance-mcp host>/mcp; unset = in-process
+      - { key: MCP_TOKEN, sync: false }
+      - { key: LEDGER_API_URL, sync: false }    # https://<bw-mock-api host>; unset = in-process
+      - { key: MOCK_API_KEY, sync: false }
   - type: web
-    name: bw-finance-mcp              # Week 6: fixed finance MCP server over streamable HTTP
+    name: bw-mock-api                 # Week 6+: the client's CRM/Ledger API; incidents are released here
+    runtime: docker
+    plan: free
+    autoDeploy: false
+    healthCheckPath: /health
+    envVars:
+      - { key: SERVICE, value: mock }
+      - { key: DATABASE_URL, sync: false }
+      - { key: MOCK_API_KEY, sync: false }
+      - { key: MOCK_FAULT_SCHEDULE, value: "" }  # e.g. 2027-03-02:flaky,2027-03-05:ledger_late
+  - type: web
+    name: bw-finance-mcp              # Week 6: fixed finance MCP server over streamable HTTP (/mcp)
     runtime: docker
     plan: free
     autoDeploy: false
     envVars:
       - { key: SERVICE, value: mcp }
-      - { key: DATABASE_URL, sync: false }
+      - { key: LEDGER_API_URL, sync: false }    # https://<bw-mock-api host>
+      - { key: MOCK_API_KEY, sync: false }
+      - { key: MCP_TOKEN, sync: false }         # callers send Authorization: Bearer <token>
       - { key: MCP_SCOPES, value: finance:read }

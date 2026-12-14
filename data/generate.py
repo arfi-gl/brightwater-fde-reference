@@ -43,7 +43,7 @@ PLANTED: dict[str, list] = {k: [] for k in [
     "duplicate_donors", "daf_double_count", "mass_email_logged_as_touchpoint", "failed_recurring",
     "no_thank_you", "do_not_contact", "email_opt_out", "reassigned_portfolio_stale_owner",
     "tasks_owned_by_departed_staff", "nonrepeating_capital_gift", "children_without_photo_consent",
-    "notes_with_sensitive_details"]}
+    "notes_with_sensitive_details", "photos_with_other_children", "photos_with_gps"]}
 
 
 def rand_date(start: date, end: date) -> date:
@@ -475,7 +475,11 @@ def build_children(sponsors):
             notes.append(dict(id=f"n{nid:04d}", child_id=kid["id"],
                               note_date=date(2026, 11, R.randint(1, 28)),
                               author=R.choice(["Auntie Lindiwe", "Auntie Zodwa", "Nomsa Dube"]),
-                              note=text, photo_path=f"data/photos/{kid['id']}_{j+1}.svg"))
+                              note=text, photo_path=f"data/photos/{kid['id']}_{j+1}.jpg"))
+            # Caregivers take photos on their phones: every one carries GPS, and some show other children.
+            PLANTED["photos_with_gps"].append(f"data/photos/{kid['id']}_{j+1}.jpg")
+            if nid % 7 == 3:
+                PLANTED["photos_with_other_children"].append(f"data/photos/{kid['id']}_{j+1}.jpg")
             if sens:
                 PLANTED["notes_with_sensitive_details"].append(f"n{nid:04d}")
             nid += 1

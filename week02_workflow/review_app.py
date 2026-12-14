@@ -1,6 +1,11 @@
 """Staff review screen (Streamlit). Deploy to Streamlit Community Cloud with secrets
 API_URL and APP_TOKEN pointing at the Render API.
 
+Learner scaffold: GL ships this screen pre-built in the Week 2 starter, so the week goes on
+the workflow behind it (selection, drafting with a schema, validation, the review API).
+It only talks to the API (GET /staff, POST /runs, GET /queue, POST /drafts/{id}/review), so it
+works unchanged once learners' endpoints return the same shapes. Weeks 3-4 extend it with ratings and feedback.
+
 Run:  streamlit run week02_workflow/review_app.py
 """
 import sys

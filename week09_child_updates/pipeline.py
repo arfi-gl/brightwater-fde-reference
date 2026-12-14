@@ -1,6 +1,7 @@
 """Sponsor child-update pipeline, fixed (Week 9 reference).
 
     consent gate -> note screening + redaction -> Claude draft -> output check -> staff review queue
+                 -> photo step (consent only; strip location data; Claude checks for other children)
                                                                                    -> outbox (only after approval)
 
 Every step writes to audit_log. Nothing reaches a sponsor without a named reviewer.
@@ -8,10 +9,17 @@ Every step writes to audit_log. Nothing reaches a sponsor without a named review
     python -m week09_child_updates.pipeline            # fill the review queue
     streamlit run week09_child_updates/review_app.py   # review it
 """
+import base64
 import json
 import re
+from pathlib import Path
 
-from bw import db, llm
+from PIL import Image
+from pydantic import BaseModel, Field
+
+from bw import config, db, llm
+
+CLEARED = Path("data/photos/cleared")
 
 # Notes about health, legal matters, birth family or counselling never go to sponsors.
 SENSITIVE = re.compile(r"\b(hospital|clinic|pneumonia|arv|hiv|treatment|medication|diagnos\w*|court|magistrate|"
@@ -69,6 +77,58 @@ def check_output(kid: dict, draft: str) -> list[str]:
     return problems
 
 
+class PhotoCheck(BaseModel):
+    other_children_visible: bool = Field(description="True if any child other than the main subject is visible, "
+                                                     "even partly or in the background")
+    count: int = Field(description="How many other children are visible")
+    note: str = Field(description="One short sentence for the reviewer, without describing anyone's face")
+
+
+PHOTO_SYSTEM = """You check photos before a children's charity sends them to a child's sponsor.
+The sponsored child is the main, largest person in the photo. Other children's guardians have not consented,
+so report whether any OTHER child is visible, even partly or in the background. Do not identify anyone."""
+
+
+def strip_location(src: str) -> str:
+    """Re-encode the photo without any EXIF data (GPS, device, time) and check that none survived."""
+    CLEARED.mkdir(parents=True, exist_ok=True)
+    dst = CLEARED / Path(src).name
+    with Image.open(src) as im:
+        im.convert("RGB").save(dst, "JPEG", quality=90)   # Pillow writes no EXIF unless asked to
+    with Image.open(dst) as im:
+        if len(im.getexif()):
+            raise RuntimeError(f"metadata survived on {dst}")
+    return str(dst)
+
+
+def check_photo(path: str, run_id: str | None = None) -> dict:
+    """Claude looks for other children. Offline there is no model to look, so the photo is marked
+    unchecked and the reviewer is told to look; it is never marked clear."""
+    if config.LLM_MODE != "live":
+        return {"status": "unchecked", "note": "[OFFLINE] Not checked for other children: look before approving."}
+    image = {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                         "data": base64.standard_b64encode(Path(path).read_bytes()).decode()}}
+    r = llm.parse("photo_check", PHOTO_SYSTEM, [image, {"type": "text", "text": "Check this photo."}], PhotoCheck,
+                  offline=lambda: None, max_tokens=1000, run_id=run_id)
+    return {"status": "other_children" if r.other_children_visible else "clear", "count": r.count, "note": r.note}
+
+
+def photo_step(actor: str, kid: dict, notes: list[dict], excluded: set[str]) -> tuple[str | None, dict]:
+    """First photo (from a note that was not excluded) that passes: location stripped and no other children."""
+    tried = []
+    for n in notes:
+        if not n["photo_path"] or n["id"] in excluded or not Path(n["photo_path"]).exists():
+            continue
+        cleared = strip_location(n["photo_path"])
+        result = check_photo(cleared)
+        tried.append({"photo": cleared, **result})
+        audit(actor, "photo_check", "child", kid["id"], photo=cleared, location_stripped=True, **result)
+        if result["status"] != "other_children":
+            return cleared, {"status": result["status"], "note": result["note"], "tried": tried}
+    return None, {"status": "withheld" if tried else "none", "tried": tried,
+                  "note": "Every photo showed other children: text only." if tried else "No usable photo."}
+
+
 def run(actor: str = "pipeline") -> dict:
     stats = {"queued": 0, "skipped_consent": 0, "no_safe_notes": 0, "blocked": 0}
     for kid in db.query("select * from children order by id"):
@@ -92,13 +152,16 @@ def run(actor: str = "pipeline") -> dict:
             " ".join(safe) + f"\n\nThank you for being part of {kid['first_name']}'s life at Brightwater.\n\n"
             "With love from the Brightwater family"))
         problems = check_output(kid, draft)
-        photo = notes[0]["photo_path"] if gate["photos_allowed"] and notes else None
+        photo, photo_result = None, {"status": "no_consent"}
+        if gate["photos_allowed"]:
+            excluded = {r["note_id"] for r in redactions if r["action"] == "excluded"}
+            photo, photo_result = photo_step(actor, kid, notes, excluded)
         status = "blocked" if problems else "pending"
         stats["blocked" if problems else "queued"] += 1
         db.execute("""insert into child_update_queue (child_id, sponsor_donor_id, draft, redactions, photo_path,
                       gate_result, status) values (%s,%s,%s,%s,%s,%s,%s)""",
                    (kid["id"], sponsor["id"], draft, json.dumps(redactions), photo,
-                    json.dumps({**gate, "output_problems": problems}), status))
+                    json.dumps({**gate, "output_problems": problems, "photo": photo_result}), status))
         audit(actor, "draft_queued" if not problems else "draft_blocked", "child", kid["id"], problems=problems,
               photo_attached=bool(photo))
     print(stats)

@@ -7,8 +7,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # streamlit run puts only this folder on the path
 
-from pathlib import Path
-
 import streamlit as st
 
 from bw import db
@@ -37,10 +35,17 @@ for i, it in enumerate(items):
             for r in it["redactions"]:
                 st.caption(f"Note {r['note_id']}: {r['action']} ({r['why']})")
         with right:
+            pc = it["gate_result"].get("photo", {})
             if it["photo_path"] and Path(it["photo_path"]).exists():
-                st.image(it["photo_path"], caption="Photo (consent on file)")
+                st.image(it["photo_path"], caption="Photo (consent on file, location data removed)")
+                if pc.get("status") == "unchecked":
+                    st.warning(pc["note"])
+                elif pc.get("note"):
+                    st.caption(f"Photo check: {pc['note']}")
             elif not it["gate_result"]["photos_allowed"]:
                 st.warning("No photo consent: text only")
+            elif pc.get("status") == "withheld":
+                st.warning(pc["note"])
         if it["status"] == "pending":
             c1, c2 = st.columns(2)
             if c1.button("Approve and send", key=f"a{it['id']}"):

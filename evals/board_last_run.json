@@ -1,0 +1,132 @@
+{
+  "mode": "offline",
+  "gate": true,
+  "rows": [
+    {
+      "as_of": "2026-06-30",
+      "check": "revenue totals match the ledger",
+      "passed": true,
+      "detail": {
+        "ledger": {
+          "actual": 792885,
+          "budget": 679614,
+          "last_year": 566467
+        },
+        "report": {
+          "actual": 792885,
+          "budget": 679614,
+          "last_year": 566467
+        }
+      },
+      "trace": "traces/board_view_a03a66fd.jsonl"
+    },
+    {
+      "as_of": "2026-06-30",
+      "check": "portfolios add up to posted receipts",
+      "passed": true,
+      "detail": {
+        "database": 792885,
+        "portfolios": 792885
+      },
+      "trace": "traces/board_view_a03a66fd.jsonl"
+    },
+    {
+      "as_of": "2026-06-30",
+      "check": "narrative uses only given numbers",
+      "passed": true,
+      "detail": [],
+      "trace": "traces/board_view_a03a66fd.jsonl"
+    },
+    {
+      "as_of": "2026-06-30",
+      "check": "explanation uses only drill-down results",
+      "passed": true,
+      "detail": [],
+      "trace": "traces/board_view_a03a66fd.jsonl"
+    },
+    {
+      "as_of": "2026-09-30",
+      "check": "revenue totals match the ledger",
+      "passed": true,
+      "detail": {
+        "ledger": {
+          "actual": 1240135,
+          "budget": 1057606,
+          "last_year": 910097
+        },
+        "report": {
+          "actual": 1240135,
+          "budget": 1057606,
+          "last_year": 910097
+        }
+      },
+      "trace": "traces/board_view_1201304c.jsonl"
+    },
+    {
+      "as_of": "2026-09-30",
+      "check": "portfolios add up to posted receipts",
+      "passed": true,
+      "detail": {
+        "database": 1240135,
+        "portfolios": 1240135
+      },
+      "trace": "traces/board_view_1201304c.jsonl"
+    },
+    {
+      "as_of": "2026-09-30",
+      "check": "narrative uses only given numbers",
+      "passed": true,
+      "detail": [],
+      "trace": "traces/board_view_1201304c.jsonl"
+    },
+    {
+      "as_of": "2026-09-30",
+      "check": "explanation uses only drill-down results",
+      "passed": true,
+      "detail": [],
+      "trace": "traces/board_view_1201304c.jsonl"
+    },
+    {
+      "as_of": "2026-11-30",
+      "check": "revenue totals match the ledger",
+      "passed": true,
+      "detail": {
+        "ledger": {
+          "actual": 1555618,
+          "budget": 1498855,
+          "last_year": 1311231
+        },
+        "report": {
+          "actual": 1555618,
+          "budget": 1498855,
+          "last_year": 1311231
+        }
+      },
+      "trace": "traces/board_view_e6764301.jsonl"
+    },
+    {
+      "as_of": "2026-11-30",
+      "check": "portfolios add up to posted receipts",
+      "passed": true,
+      "detail": {
+        "database": 1555618,
+        "portfolios": 1555618
+      },
+      "trace": "traces/board_view_e6764301.jsonl"
+    },
+    {
+      "as_of": "2026-11-30",
+      "check": "narrative uses only given numbers",
+      "passed": true,
+      "detail": [],
+      "trace": "traces/board_view_e6764301.jsonl"
+    },
+    {
+      "as_of": "2026-11-30",
+      "check": "explanation uses only drill-down results",
+      "passed": true,
+      "detail": [],
+      "trace": "traces/board_view_e6764301.jsonl"
+    }
+  ]
+}
