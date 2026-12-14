@@ -18,11 +18,14 @@ business impact, not the length of the list.
 | 7 | The prompt asks Claude to name a child and tell a story | prompt | Invented children and stories (fabrication and safeguarding) |
 | 8 | One prompt does everything: no structure, no check, no review, high temperature (0.9) | whole flow | Letters differ every run; nothing catches a bad one |
 
+Demo defect: the temperature part of defect 8 (letters differ every run) is logged on screen in the Week 1 hands-on (D2) and fixed on screen in Week 2 (D2), so it is not graded. The structural part of defect 8 is graded through the Week 2 rebuild.
+
 ## Week 2: reference fix (`flows/w2_followups_fixed_steps.json`)
 
 Rules choose donors (`sql/w2_followup_candidates.sql`), Claude drafts with strict rules, a second Claude step
 checks each draft against the facts, and the chat says a person still sends every letter. Accept any fix that
-removes defects 1 to 7 and adds a check step. Known gap left for Week 3 UAT: the duplicate check only flags
+removes defects 1 to 7 and adds a check step. Learners start from `starters/w2_starter_fixed_steps.json`,
+which still runs the vendor's query, parser, prompt and temperature, with the check step left as a TODO. Known gap left for Week 3 UAT: the duplicate check only flags
 possible duplicates for staff (same email, or same surname and city with a known nickname); it does not merge.
 
 ## Week 5 Part A: the follow-up agent (`flows/w5_followup_agent.json`)

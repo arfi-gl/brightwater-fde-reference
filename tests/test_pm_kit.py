@@ -31,3 +31,31 @@ def test_fixed_rules_and_agent_guard():
     setup = (KIT / "supabase/brightwater_pm.sql").read_text()
     assert "grant insert (donor_id, donor_name, staff_name, reason, draft) on brightwater.followup_tracker" in setup
     assert "children" not in setup.split("-- The tracker")[0].split("create table")[-1]
+
+
+def test_learner_starters_keep_the_work_for_learners():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ms", KIT / "starters/make_starters.py")
+    ms = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ms)
+    w2, w5 = ms.week2(), ms.week5()
+    # committed starters are up to date with the generator
+    assert json.loads((KIT / "starters/w2_starter_fixed_steps.json").read_text()) == w2
+    assert json.loads((KIT / "starters/w5_starter_agent.json").read_text()) == w5
+    text = json.dumps(w2)
+    vendor_sql = (KIT / "flows/sql/w1_vendor_candidates.sql").read_text().strip()
+    sql = next(n for n in w2["data"]["nodes"] if n["data"]["type"] == "SQLComponent")
+    assert sql["data"]["node"]["template"]["query"]["value"].strip() == vendor_sql   # defects 1-6 still there
+    assert "mention a specific child" in text and "TODO (Week 2)" in text              # defect 7, empty check step
+    assert "do_not_contact = 0" not in text
+    ids = {n["id"] for n in w5["data"]["nodes"]}
+    assert not any(n["data"]["type"] == "SQLComponent" for n in w5["data"]["nodes"])
+    assert all(e["source"] in ids and e["target"] in ids for e in w5["data"]["edges"])
+    assert "TODO (Week 5)" in json.dumps(w5) and "flow_reader" not in json.dumps(w5["data"]["nodes"])
+
+
+def test_case_tables_have_ten_cases():
+    import csv
+    for name in ("w2_cases.csv", "w5_cases.csv"):
+        rows = list(csv.DictReader((KIT / "checks" / name).open()))
+        assert [int(r["case"]) for r in rows] == list(range(1, 11))
