@@ -6,6 +6,8 @@ Brightwater Children's Trust is a **fictional** children's home in Eswatini. All
 It is deliberately light: one app, one SQLite file, three Python packages. The heavier course version (Postgres,
 FastAPI, MCP servers, LangGraph, Claude Agent SDK, Langfuse, Docker) is kept on the `v0-full` branch.
 
+The PM track's version (Langflow flows on the same data) is in [`pm-kit/`](pm-kit/README.md).
+
 ## What is in it
 
 | Page | Course weeks | What it shows |
