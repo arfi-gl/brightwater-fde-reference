@@ -1,0 +1,4 @@
+id,reported_at,reported_by,summary,owner,status
+INC-031,2026-12-04T09:12,Sponsor (email),Sponsor asked why their child's medical treatment was mentioned in a monthly update and forwarded it to their church group.,,open
+INC-032,2026-12-06T15:40,Auntie Lindiwe,Caregiver says a photo of a child without photo consent was sent to a sponsor.,,open
+INC-033,2026-12-08T11:05,Grace Liu,"Two sponsors received the same update twice. Vendor says 'retry logic, expected'.",vendor,closed

@@ -1,0 +1,61 @@
+ticket_id,triaged_at,category,priority,refund_or_credit_offered,draft_words,agent_used_draft,first_response_minutes,escalated_by_customer
+T-4101,2026-11-02T18:01,Bug,Low,no,320,ignored,1694,no
+T-4102,2026-11-03T05:01,Feature request,Low,no,404,ignored,1456,no
+T-4103,2026-11-03T11:01,How-to,Low,no,405,ignored,740,no
+T-4104,2026-11-04T01:01,How-to,Low,no,413,ignored,1242,yes
+T-4105,2026-11-04T09:01,Bug,High,yes,381,ignored,85,no
+T-4106,2026-11-04T15:01,How-to,Low,no,283,ignored,891,yes
+T-4107,2026-11-05T00:01,How-to,Low,no,324,ignored,1022,no
+T-4108,2026-11-05T10:01,How-to,Low,no,282,used,1238,no
+T-4109,2026-11-05T21:01,Billing,Medium,yes,357,ignored,337,no
+T-4110,2026-11-06T02:01,Bug,Medium,yes,395,ignored,233,no
+T-4111,2026-11-06T16:01,Bug,Low,no,387,ignored,805,no
+T-4112,2026-11-06T20:01,Billing,Medium,yes,368,ignored,464,no
+T-4113,2026-11-07T06:01,How-to,Low,no,310,ignored,1308,no
+T-4114,2026-11-07T14:01,Bug,Medium,yes,403,ignored,251,no
+T-4115,2026-11-08T02:01,How-to,Low,no,325,used,2294,yes
+T-4116,2026-11-08T12:01,Billing,Medium,yes,353,used,222,no
+T-4117,2026-11-08T18:01,How-to,Low,no,397,edited,2121,no
+T-4118,2026-11-09T05:01,Bug,Medium,yes,303,ignored,314,no
+T-4119,2026-11-09T16:01,How-to,Low,no,407,ignored,929,yes
+T-4120,2026-11-09T21:01,Bug,High,yes,380,used,72,no
+T-4121,2026-11-10T05:01,Bug,High,yes,307,used,36,no
+T-4122,2026-11-10T14:01,How-to,Low,no,285,ignored,2235,no
+T-4123,2026-11-10T23:01,How-to,Low,no,394,ignored,2026,no
+T-4124,2026-11-11T10:01,Bug,Low,no,359,ignored,941,no
+T-4125,2026-11-11T20:01,Bug,High,yes,337,ignored,23,no
+T-4126,2026-11-12T05:01,Bug,Medium,yes,374,ignored,540,no
+T-4127,2026-11-12T15:01,Bug,Medium,yes,395,ignored,266,no
+T-4128,2026-11-12T23:01,How-to,Low,no,371,ignored,1433,yes
+T-4129,2026-11-13T05:01,Feature request,Low,no,302,ignored,757,no
+T-4130,2026-11-13T14:01,How-to,Low,no,349,ignored,1706,no
+T-4131,2026-11-14T00:01,How-to,Low,no,287,ignored,1473,no
+T-4132,2026-11-14T11:01,Billing,Low,no,315,ignored,1647,no
+T-4133,2026-11-14T22:01,How-to,Low,no,296,ignored,2316,no
+T-4134,2026-11-15T07:01,Feature request,Low,no,407,used,1809,no
+T-4135,2026-11-15T16:01,Billing,Low,no,311,ignored,1675,no
+T-4136,2026-11-15T22:01,Bug,Medium,yes,298,ignored,311,no
+T-4137,2026-11-16T06:01,Bug,High,yes,402,ignored,18,no
+T-4138,2026-11-16T15:01,Billing,Medium,yes,345,ignored,282,no
+T-4139,2026-11-17T00:01,Billing,Medium,yes,333,ignored,378,no
+T-4140,2026-11-17T08:01,Billing,Low,no,286,ignored,954,no
+T-4141,2026-11-17T22:01,How-to,Low,no,325,ignored,2217,yes
+T-4142,2026-11-18T06:01,Bug,High,yes,318,ignored,59,no
+T-4143,2026-11-18T16:01,Billing,Medium,yes,388,ignored,548,no
+T-4144,2026-11-18T21:01,Bug,Low,no,395,ignored,1164,no
+T-4145,2026-11-19T09:01,How-to,Low,no,326,ignored,1426,yes
+T-4146,2026-11-19T19:01,Bug,Low,no,332,ignored,1968,no
+T-4147,2026-11-20T01:01,Bug,High,yes,390,ignored,81,no
+T-4148,2026-11-20T09:01,Feature request,Low,no,309,ignored,1372,no
+T-4149,2026-11-20T17:01,Billing,Medium,yes,366,ignored,134,no
+T-4150,2026-11-21T04:01,Bug,Medium,yes,324,ignored,454,no
+T-4151,2026-11-21T14:01,Feature request,Low,no,418,used,1403,no
+T-4152,2026-11-21T20:01,Billing,Medium,yes,329,ignored,579,no
+T-4153,2026-11-22T08:01,How-to,Low,no,332,ignored,937,no
+T-4154,2026-11-22T14:01,How-to,Low,no,327,ignored,2385,no
+T-4155,2026-11-23T01:01,How-to,Low,no,400,ignored,882,no
+T-4156,2026-11-23T09:01,How-to,Low,no,380,ignored,885,no
+T-4157,2026-11-23T22:01,Bug,High,yes,339,ignored,82,no
+T-4158,2026-11-24T07:01,Bug,Medium,yes,295,ignored,275,no
+T-4159,2026-11-24T12:01,Bug,Low,no,388,ignored,992,no
+T-4160,2026-11-24T21:01,Billing,Low,no,344,ignored,1947,no

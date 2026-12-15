@@ -1,36 +1,17 @@
-"""Brightwater FDE running project: home page.   Run:  streamlit run Home.py"""
+"""Brightwater FDE running project demo.   Run:  streamlit run Home.py"""
 import streamlit as st
 
-from core import db, llm
-from core.data import AS_OF
-from core.ui import setup, table
+st.set_page_config(page_title="Brightwater", layout="wide")
 
-setup("Brightwater Children's Trust", "FDE Full Stack · running project prototype (v0)",
-      "Brightwater is a fictional children's home in Eswatini, funded almost entirely by individual donors. "
-      "Learners join as forward-deployed engineers: they inherit a vendor's broken tool, fix it, prove its value, "
-      "then build agents on top. All data here is synthetic.")
+FS = [("fs/1_Vendor_app.py", "Wk 1 · Vendor app"), ("fs/2_Followups_review.py", "Wk 2-3 · Follow-ups review"),
+      ("fs/3_Value_and_adoption.py", "Wk 3-4 · Value and adoption"), ("fs/4_Board_view.py", "Wk 6 · Board view"),
+      ("fs/5_Next_best_action.py", "Wk 8 · Next best action"), ("fs/6_Child_updates.py", "Wk 9 · Child updates")]
+PM = [("pm/1_Vendor_flow.py", "Wk 1 · Test the vendor flow"), ("pm/2_Fixed_steps.py", "Wk 2-4 · Fixed steps and value"),
+      ("pm/3_Agent.py", "Wk 5A · Agent with limits"), ("pm/4_Readiness_review.py", "Wk 5B · Readiness review"),
+      ("pm/5_Capstone.py", "Wk 6 · Capstone")]
 
-st.subheader("The weeks, in order")
-table([
-    {"Page": "1 · Vendor app", "What happens": "Deploy and diagnose the vendor's FollowUp Assistant (8 planted defects)"},
-    {"Page": "2 · Follow-ups review", "What happens": "Weeks 2-3: rebuild it as a workflow (rules pick, Claude drafts, code checks, a person approves)"},
-    {"Page": "3 · Value and adoption", "What happens": "Weeks 3-4: cost per letter, monthly projection, who is really using it"},
-    {"Page": "4 · Board view", "What happens": "Week 6: board numbers and a 30/60/90-day forecast; Claude only writes the summary"},
-    {"Page": "5 · Next best action", "What happens": "Week 8: a read-only agent picks its own tools; evals gate the release"},
-    {"Page": "6 · Child updates", "What happens": "Week 9: fix a volunteer's unsafe pipeline (consent, redaction, staff review)"},
-])
-
-st.subheader("The data")
-c = st.columns(4)
-c[0].metric("Donors", db.one("select count(*) n from donors")["n"])
-c[1].metric("Gifts", db.one("select count(*) n from gifts")["n"])
-c[2].metric("Children", db.one("select count(*) n from children")["n"])
-c[3].metric("Data as of", str(AS_OF))
-
-spent = db.one("select coalesce(sum(cost_usd),0) s, count(*) n from llm_calls")
-st.caption(f"Claude: {'live, model ' + llm.MODEL if llm.live() else 'offline'} · {spent['n']} calls logged · "
-           f"${spent['s']:.4f} spent (cap ${llm.SPEND_CAP_USD:.0f})")
-
-if st.button("Reset all data to the starting point"):
-    db.reset()
-    st.success("Data rebuilt from the seed. Every page is back to its starting state.")
+st.navigation({
+    "Overview": [st.Page("views/home.py", title="Home", default=True)],
+    "Full Stack track (code)": [st.Page(p, title=t) for p, t in FS],
+    "PM track (Langflow, no code)": [st.Page(p, title=t) for p, t in PM],
+}).run()

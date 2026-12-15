@@ -1,5 +1,7 @@
 """Small helpers shared by every page."""
+import csv
 import os
+from pathlib import Path
 
 import streamlit as st
 
@@ -30,3 +32,15 @@ def _load_secrets():
                 os.environ[k] = str(st.secrets[k])
     except FileNotFoundError:
         pass  # no secrets file: offline mode
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def screenshot(name: str, caption: str):
+    st.image(str(ROOT / "docs" / "pm" / name), caption=caption)
+
+
+def pm_csv(name: str) -> list[dict]:
+    with open(ROOT / "pm" / "data" / name, newline="") as f:
+        return list(csv.DictReader(f))
