@@ -1,14 +1,54 @@
-# Brightwater: FDE Full Stack running project (prototype v0)
+# Brightwater: JHU x Great Learning FDE running project (reference build)
 
-A small Streamlit app that shows the whole running project for the JHU x Great Learning FDE Full Stack track.
-Brightwater Children's Trust is a **fictional** children's home in Eswatini. All donors, gifts and children are synthetic.
+Reference build of the running project for both JHU x Great Learning FDE tracks. Brightwater Children's Trust is a
+**fictional** children's home in Eswatini. All donors, gifts and children are synthetic.
 
-It is deliberately light: one app, one SQLite file, three Python packages. The heavier course version (Postgres,
-FastAPI, MCP servers, LangGraph, Claude Agent SDK, Langfuse, Docker) is kept on the `v0-full` branch.
+## Where to find what
 
-The PM track's version (Langflow flows on the same data) is in [`pm-kit/`](pm-kit/README.md).
+This repo has two long-lived branches. Pick the one for what you need.
 
-## What is in it
+| You want | Branch | Where |
+|---|---|---|
+| A quick demo of the whole Full Stack running project in one app | `main` (this branch) | `Home.py`, `pages/`, `core/` (described below) |
+| The **PM track** kit: Langflow flows, starters, checks, Supabase SQL, Cloud Run deploy guide | `main` (this branch) | [`pm-kit/`](pm-kit/README.md) |
+| The **Full Stack course build**: the code learners inherit, fix and extend week by week | [`v0-full`](https://github.com/arfi-gl/brightwater-fde-reference/tree/v0-full) | see below |
+
+### main: slim demo plus the PM kit
+
+- **Slim Streamlit demo.** One app, one SQLite file, three Python packages. It shows every week of the Full Stack
+  story on one screen each, and runs offline with no API key. Deploy target: Streamlit Community Cloud. This is for
+  demos and reviews, not what Full Stack learners work in.
+- **PM Langflow kit** in [`pm-kit/`](pm-kit/README.md). The flows PM learners test, fix and deploy (vendor
+  FollowUp Assistant, Week 2 fixed steps, Week 5 agent, Ledgerline capstone), the learner starter flows and
+  10-case check tables, demo material, the Supabase schema, the widget relay, and the hosting guide
+  ([Google Cloud Run + Supabase](pm-kit/deploy/cloud-run-supabase.md)).
+
+### v0-full: the Full Stack course build
+
+The full course stack: Postgres, a FastAPI mock API, MCP servers, LangGraph, the Claude Agent SDK, Langfuse,
+Docker and GitHub Actions. It holds:
+
+- the weekly code (`week01_vendor_followup` with its planted defects through `week09_child_updates`), with
+  shared data in `data/` and `bw/`;
+- `starters/`: `python -m starters.make_starter --week N` builds the learner starter for week N (functions stubbed
+  as TODOs, a `MILESTONE.md`, output-only self-checks in `checks/`);
+- `demos/`: the small scripts the GL hands-on technique demos use;
+- `personas/`: the Luke Harmon persona chat (Streamlit) used for Week 1 scoping;
+- `instructor/`: answer keys.
+
+To get it:
+
+```bash
+git clone -b v0-full https://github.com/arfi-gl/brightwater-fde-reference.git
+```
+
+or, in a clone you already have, `git fetch origin v0-full && git switch v0-full`. Its README explains how to run
+it and how learners use it.
+
+**Before learners get access:** the `instructor/` folders (on both branches) and `pm-kit/instructor/` hold answer
+keys and should move to a private repo.
+
+## The slim demo on main: what is in it
 
 | Page | Course weeks | What it shows |
 |---|---|---|
