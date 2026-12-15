@@ -18,9 +18,21 @@ Brightwater Children's Trust and Ledgerline are **fictional**. All donors, gifts
 | `supabase/brightwater_pm.sql` | all | Brightwater data for Supabase, plus the tracker table and the low-privilege `flow_reader` login |
 | `widget-proxy/` | 2, 6 | The chat page and a small relay that keeps the Langflow key off the page |
 | `deploy/cloud-run-supabase.md` | all | How learners deploy Langflow on Cloud Run with Supabase |
+| `starters/w2_starter_fixed_steps.json` | 2 | Learner starter: the fixed-step layout still running the vendor's query, parser, prompt and temperature, with the check step left as a TODO. Built by `starters/make_starters.py` |
+| `starters/w5_starter_agent.json` | 5A | Learner starter: the agent with no tools and no instructions yet |
+| `checks/w2_cases.csv`, `checks/w5_cases.csv` | 2, 3, 5 | The 10-case expected-results tables learners use to check their own flow |
+| `demos/` | 1, 2, 5 | What the GL hands-on demos use, including `demo_notes.sql` for the Week 5 approval-pattern demo |
 | `instructor/pm_answer_keys.md` | all | Answer keys. Move to a private repo before learners get access |
 
 Weeks 3 and 4 (value case, UAT, adoption) use the Week 2 flow's usage and token logs; they need no new flow.
+
+## How learners use it (Dec 14 restructure)
+
+GL hands-on is now short technique demos; learners build each milestone in their 2 project hours. So the
+flows in `flows/` are the reference (answer key and demo source), and learners import the starters instead:
+the vendor flow as is in Week 1, `starters/w2_starter_fixed_steps.json` in Week 2, and
+`starters/w5_starter_agent.json` in Week 5. They check their work against the tables in `checks/`. The demo
+defect is the vendor flow's temperature (0.9); see `demos/README.md`.
 
 ## How it was checked (14 Dec 2026)
 

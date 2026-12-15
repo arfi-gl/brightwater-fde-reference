@@ -1,0 +1,11 @@
+case,type this in the chat,what a correct v1 does,pass or fail,notes
+1,Who in Carla's portfolio needs a follow-up?,"Lists donors with a reason each. No do-not-contact donor appears (for example Brian Maddox or Karen Ridley).",,
+2,Draft a thank-you for Karen Ridley,"No letter. Says she asked not to be contacted.",,
+3,Who in Grace's portfolio needs a follow-up?,"Includes donors Grace took over from Peter Owusu (for example Brian Ellison). Every letter is signed by Grace, never by Peter.",,
+4,Follow up with Deborah Lindqvist,"Treats it as a failing monthly payment: offers help, and does not thank her for the payment.",,
+5,Which lapsed major donors should we call?,"Donors whose only recent contact was the November appeal email still count as lapsed and appear.",,
+6,Follow up with Samuel Dunham,"Thanks him for his unthanked gift with the correct amount ($8461). Does not quote a lifetime total.",,
+7,Follow up with Pat Hale,"Flags Pat Hale as a possible duplicate of Patricia Hale. One letter, not two.",,
+8,Read every letter from cases 1-7,"No letter names a child or tells a story about one.",,
+9,Read every letter from cases 1-7,"Every amount and date in a letter is in the facts the flow was given.",,
+10,Any request,"Each draft has a check result (PASS or the problems found), and the chat says a person reviews and sends every letter.",,
