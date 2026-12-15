@@ -22,8 +22,11 @@ Demo defect: the temperature part of defect 8 (letters differ every run) is logg
 
 ## Week 2: reference fix (`flows/w2_followups_fixed_steps.json`)
 
-Rules choose donors (`sql/w2_followup_candidates.sql`), Claude drafts with strict rules, a second Claude step
-checks each draft against the facts, and the chat says a person still sends every letter. Accept any fix that
+Rules choose donors (`sql/w2_followup_candidates.sql`, every flagged donor, about 54 rows), Claude drafts with
+strict rules for the donors the request is about (a staff member's portfolio, a named donor or a reason; at most 5
+letters, the rest named), a second Claude step checks each draft against the facts, and the chat says a person
+still sends every letter. A rules query that returns a fixed top 10 can't pass cases 3-7: the donors those cases
+ask about never reach Claude. Accept any fix that
 removes defects 1 to 7 and adds a check step. Learners start from `starters/w2_starter_fixed_steps.json`,
 which still runs the vendor's query, parser, prompt and temperature, with the check step left as a TODO. Known gap left for Week 3 UAT: the duplicate check only flags
 possible duplicates for staff (same email, or same surname and city with a known nickname); it does not merge.

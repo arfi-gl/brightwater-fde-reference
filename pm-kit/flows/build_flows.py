@@ -38,10 +38,20 @@ A staff member reviews and sends every letter. You never send anything.
 
 Request from staff: {question}
 
-Donors to follow up. Brightwater's rules chose them, not you:
+Donors Brightwater's rules flagged for follow-up this week, each with a reason. The rules chose them, not you.
+The rules always leave out donors who asked not to be contacted.
 {donors}
 
-For each donor, write one short letter. What to write depends on the reason:
+First decide which of these donors the request is about:
+- a staff member's portfolio: only donors whose owner is that person
+- a named donor: only that donor. If they are not in the list, write no letter. Say they are not on this week's
+  follow-up list (the rules leave out donors who asked not to be contacted, or who need no follow-up now) and that
+  staff can check the CRM.
+- a reason, such as lapsed major donors or failed payments: only donors with that reason
+- anything else: the whole list
+Write at most 5 letters, in list order. If more donors match, name the others in one line at the end.
+
+For each letter, what to write depends on the reason:
 - THANK_YOU_MISSING: thank them for the gift, using the amount and date given. No ask for money.
 - RECURRING_FAILED: say kindly that their monthly sponsorship payment has not gone through since the date given, and offer help. Never thank them for that payment. No ask.
 - UPCOMING_ASK: a warm check-in ahead of a conversation. Do not mention any amount.
@@ -70,7 +80,8 @@ For each draft, write one line: the donor id, then PASS, or the problems you fou
 - a child named or described
 - an ask for money in a thank-you or failed-payment letter
 - signed by anyone other than the owner given
-- an email letter to a donor marked "post or phone only\""""
+- an email letter to a donor marked "post or phone only"
+- a letter to a donor who is not in the facts"""
 
 COMBINE_PROMPT = """{drafts}
 
