@@ -1,11 +1,14 @@
 import streamlit as st
 
-from core.ui import screenshot, setup, table
+from core.ui import persona_interview, screenshot, setup, table
 
 setup("Test the vendor's flow", "PM track · Week 1 · Becoming an FDE",
       "PM learners open the vendor's FollowUp Assistant in Langflow and use it the way Brightwater staff would. "
       "They don't read code. They judge the system by how it behaves and write a defect list in business terms.")
 
+persona_interview()
+
+st.subheader("Then use the vendor's tool")
 screenshot("pm_w1_canvas.png", "The vendor's flow: chat in, a database query, a formatter, one prompt, Claude, chat out.")
 
 st.subheader("What staff see")

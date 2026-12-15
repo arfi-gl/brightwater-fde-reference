@@ -1,11 +1,14 @@
 import streamlit as st
 
 from core import followup
-from core.ui import setup, table
+from core.ui import persona_interview, setup, table
 
 setup("FollowUp Assistant (vendor version)", "Week 1 · inherit and diagnose",
       "This is the tool a vendor sold Brightwater. Staff say it 'suggests the wrong people'. Learners deploy it as-is, "
       "then find what is wrong. Nothing here is sent anywhere.")
+persona_interview()
+
+st.subheader("Then use the vendor's tool")
 st.warning("Deliberately buggy teaching artefact. In the course, learners find and fix these defects.", icon="⚠️")
 
 rows = followup.vendor_suggestions()

@@ -21,7 +21,7 @@ The demo app has one section per track, with a page for each step. Everything wo
 
 | Week | What learners do | Demo page |
 |---|---|---|
-| 1 | Deploy the vendor's FollowUp Assistant and diagnose its 8 planted defects | Wk 1 · Vendor app |
+| 1 | Interview the client (a persona chat with the executive director), then deploy the vendor's FollowUp Assistant and diagnose its 8 planted defects | Wk 1 · Vendor app |
 | 2-3 | Rebuild it as a workflow: rules pick the donors, Claude drafts, code checks, a person approves | Wk 2-3 · Follow-ups review |
 | 3-4 | Prove the value: cost per letter, monthly projection, who is really using it | Wk 3-4 · Value and adoption |
 | 6 | Board view: income against budget and last year, a 30/60/90-day forecast; Claude only writes the summary | Wk 6 · Board view |
@@ -36,7 +36,7 @@ the same data, so it needs no Langflow.
 
 | Week | What learners do | Demo page |
 |---|---|---|
-| 1 | Use the vendor's flow as staff would and write the defect list (Karen Ridley, who is do not contact, gets a letter; every letter invents "little Sipho") | Wk 1 · Test the vendor flow |
+| 1 | Interview the client in the same persona chat, then use the vendor's flow as staff would and write the defect list (Karen Ridley, who is do not contact, gets a letter; every letter invents "little Sipho") | Wk 1 · Test the vendor flow |
 | 2-4 | Rebuild it as fixed steps: rules choose, Claude drafts, a check step blocks bad letters, a person sends. Then the value case and adoption from the flow's own logs | Wk 2-4 · Fixed steps and value |
 | 5A | A small agent that can draft but never approve: when it tries, the database refuses ("permission denied") | Wk 5A · Agent with limits |
 | 5B | Readiness review of the vendor's live child-update pipeline from its logs: 23 of 32 updates sent with no review, 7 photos without consent | Wk 5B · Readiness review |
