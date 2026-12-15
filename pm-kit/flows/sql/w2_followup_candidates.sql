@@ -1,6 +1,7 @@
 -- Brightwater follow-ups, rebuilt with staff (Week 2). "Today" is 30 Nov 2026, when the data was frozen.
 -- Rules: skip do-not-contact; only calls, meetings and personal emails count as contact; only posted gifts
 -- count; a DAF grant also keyed as a personal check counts once; the owner comes from current assignments.
+-- Returns every donor the rules flag (about 54 rows), so the drafting step can pick the ones the request is about.
 with
 nicknames(n) as (values ('bob/robert'), ('robert/bob'), ('bill/william'), ('william/bill'),
   ('peggy/margaret'), ('margaret/peggy'), ('liz/elizabeth'), ('elizabeth/liz'), ('rick/richard'), ('richard/rick'),
@@ -65,4 +66,3 @@ select * from candidates
 where reason is not null
 order by array_position(array['THANK_YOU_MISSING', 'RECURRING_FAILED', 'UPCOMING_ASK', 'LAPSED_MAJOR'], reason),
          giving_24m desc
-limit 10
