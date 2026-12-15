@@ -25,6 +25,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Unit and integration tests (gate)
         run: pytest -q
+      - name: Learner starters are real work (self-check fails on each starter, passes on the reference)
+        run: python -m starters.verify
       - name: Agent release gates (offline)
         run: python -m week08_nba_agent.evals --gate && python -m week08_nba_agent.board_evals --gate
       - name: Docker build

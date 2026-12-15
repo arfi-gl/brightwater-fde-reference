@@ -1,0 +1,30 @@
+name: ci
+
+# Week 7 starter: the test job runs on every push and pull request.
+# TODO (Week 7): add a deploy job that runs only on pushes to main, only after the tests pass,
+# triggers the Render deploy hook, and smoke-tests /health on the new version. See week07_ship/README.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: brightwater_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/brightwater_test
+      LLM_MODE: offline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: pytest -q

@@ -102,7 +102,7 @@ def parse(component: str, system: str, prompt, schema: type[T], *, offline: Call
     t0 = time.time()
     if config.LLM_MODE != "live":
         obj = offline()
-        _log(component, model, "offline", _estimate_tokens(system + prompt),
+        _log(component, model, "offline", _estimate_tokens(system) + _estimate_tokens(prompt),
              _estimate_tokens(obj.model_dump_json()), int((time.time() - t0) * 1000), run_id)
         return obj
     if spent_so_far() > config.SPEND_CAP_USD:

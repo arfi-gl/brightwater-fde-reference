@@ -38,3 +38,12 @@ def test_failed_recurring_is_payment_issue_not_thanks():
 def test_mass_email_touchpoint_does_not_hide_lapsed_donors():
     # vendor bug 1: the Nov appeal reset everyone's clock. Lapsed mid-level donors must still appear.
     assert any(c.reason_code == "LAPSED_MAJOR" and c.facts["giving_24m"] < 20000 for c in _all())
+
+
+def test_lapsed_major_uses_the_named_threshold(monkeypatch):
+    # Week 2 demo D2: the threshold is a named rule in code, not an instruction in the prompt.
+    from week02_workflow import selection
+    lapsed = [c for c in _all() if c.reason_code == "LAPSED_MAJOR"]
+    assert lapsed and all(c.facts["giving_24m"] >= selection.MAJOR_DONOR_MIN for c in lapsed)
+    monkeypatch.setattr(selection, "MAJOR_DONOR_MIN", 10**9)
+    assert not any(c.reason_code == "LAPSED_MAJOR" for c in _all())
