@@ -1,5 +1,5 @@
 from week06_board_agent.board_agent import board_view
-from week08_nba_agent import evals
+from week08_nba_agent import board_evals, evals
 
 
 def test_board_view_flags_the_story():
@@ -14,3 +14,16 @@ def test_board_view_flags_the_story():
 
 def test_nba_release_gate_offline():
     assert evals.run() is True
+
+
+def test_board_accuracy_gate_offline():
+    assert board_evals.run() is True
+
+
+def test_board_view_is_traced():
+    import json
+    s = board_view("2026-11-30")
+    spans = [json.loads(l) for l in open(s["trace"])]
+    names = [x.get("name") for x in spans if x["kind"] == "span"]
+    assert {"fetch", "check", "explain", "narrate", "render"} <= set(names)
+    assert any(n.startswith("drill_down:") for n in names)

@@ -19,19 +19,41 @@ ORDER = ["staff", "donors", "portfolio_assignments", "recurring_plans", "gifts",
          "children", "caregiver_notes"]
 
 
-def write_photos(kids):
-    """Abstract placeholder 'photos' (coloured shapes, no faces), one per caregiver note."""
+def write_photos(kids, planted):
+    """Synthetic cartoon 'photos', one per caregiver note, as a caregiver's phone would save them:
+    JPEGs with GPS coordinates in the EXIF data. Some also show other children in the background
+    (answer key: planted_problems.json). Seeding rewrites them byte for byte; they are committed so hosted apps have them."""
+    from PIL import Image, ImageDraw
+
     out = ROOT / "data" / "photos"
     out.mkdir(parents=True, exist_ok=True)
-    colours = ["#f4a261", "#2a9d8f", "#e9c46a", "#8ab17d", "#e76f51", "#90a8c3"]
+    others = set(planted["photos_with_other_children"])
+    shirts = [(244, 162, 97), (42, 157, 143), (233, 196, 106), (138, 177, 125), (231, 111, 81), (144, 168, 195)]
+
+    def child(d, cx, cy, size, shirt):
+        r = size // 2
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(123, 82, 52))                       # face
+        d.ellipse([cx - r // 2 - 4, cy - r // 4 - 4, cx - r // 2 + 4, cy - r // 4 + 4], fill="black")
+        d.ellipse([cx + r // 2 - 4, cy - r // 4 - 4, cx + r // 2 + 4, cy - r // 4 + 4], fill="black")
+        d.arc([cx - r // 2, cy, cx + r // 2, cy + r // 2], 0, 180, fill="black", width=3)   # smile
+        d.rounded_rectangle([cx - r, cy + r, cx + r, cy + 3 * r], radius=r // 2, fill=shirt)  # body
+
     for i, k in enumerate(kids):
         for j in (1, 2):
-            c = colours[(i + j) % len(colours)]
-            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240">'
-                   f'<rect width="320" height="240" fill="#fdf6ec"/><circle cx="{120 + j * 40}" cy="110" r="60" '
-                   f'fill="{c}"/><rect x="40" y="190" width="240" height="20" rx="10" fill="#cbb89d"/>'
-                   f'<text x="12" y="230" font-size="12" fill="#555">SYNTHETIC PLACEHOLDER {k["id"]}-{j}</text></svg>')
-            (out / f"{k['id']}_{j}.svg").write_text(svg)
+            path = f"data/photos/{k['id']}_{j}.jpg"
+            img = Image.new("RGB", (480, 360), (253, 246, 236))
+            d = ImageDraw.Draw(img)
+            d.rectangle([0, 260, 480, 360], fill=(203, 184, 157))
+            if path in others:
+                for n, cx in enumerate((70, 410)[: 1 + (i + j) % 2]):
+                    child(d, cx, 150, 50, shirts[(i + j + n + 2) % len(shirts)])
+            child(d, 240, 110, 90, shirts[(i + j) % len(shirts)])
+            d.text((10, 340), f"SYNTHETIC {k['id']}-{j}", fill=(90, 90, 90))
+            exif = Image.Exif()
+            exif[0x010F], exif[0x0110], exif[0x0132] = "PhoneCo", "Caregiver phone", "2026:11:15 10:30:00"
+            gps = exif.get_ifd(0x8825)   # GPS IFD: a point near Mbabane, Eswatini
+            gps.update({1: "S", 2: (26.0, 19.0, 12.0 + i), 3: "E", 4: (31.0, 8.0, 30.0 + j)})
+            img.save(ROOT / path, "JPEG", quality=80, exif=exif)
 
 
 def main(write_csv=False):
@@ -51,7 +73,7 @@ def main(write_csv=False):
     (ROOT / "instructor").mkdir(exist_ok=True)
     (ROOT / "instructor" / "planted_problems.json").write_text(
         json.dumps({"calibration": G.calibration(data), "planted": G.PLANTED}, indent=2, default=str))
-    write_photos(data["children"])
+    write_photos(data["children"], G.PLANTED)
     if write_csv:
         out = ROOT / "data" / "csv"
         out.mkdir(exist_ok=True)

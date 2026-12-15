@@ -1,16 +1,23 @@
 r"""Board view + 30/60/90-day forecast: a deterministic agent built with LangGraph.
 
-The graph is fixed: code decides which MCP tools to call and in what order; Claude only
-writes the narrative from numbers the graph has already computed and checked. That is the
-"deterministic agent" stage of the course spine.
+The graph is fixed and code fetches and computes every number. Claude gets one bounded
+decision: in the explain node it chooses which drill-down tools to call (at most 3) to explain
+the variances the checks flagged. Then it writes the narrative from numbers the graph has
+already computed and checked. That is the "deterministic agent" stage of the course spine.
 
-    fetch -> analyse -> forecast -> check --ok--> narrate -> render
-                                         \--blocked----------> render
+    fetch -> analyse -> forecast -> check --ok--> explain -> narrate -> render
+                                         \--blocked-----------------------> render
+
+Every run is traced (bw/tracing.py): one span per node and per drill-down tool call.
+The forecast method is in FORECAST_METHOD.md; tests/test_board_numbers.py pins the expected numbers.
 
     python -m week06_board_agent.board_agent            # prints the board view
-Set FINANCE_MCP_URL to use a deployed MCP server; otherwise it connects in-process.
+Set FINANCE_MCP_URL (and MCP_TOKEN if the server needs one) to use a deployed MCP server;
+otherwise it connects in-process.
 """
 import asyncio
+import calendar
+import contextlib
 import json
 import os
 from datetime import date, timedelta
@@ -20,6 +27,9 @@ from langgraph.graph import END, StateGraph
 from mcp import Client
 
 from bw import config, llm
+from bw.tracing import Trace
+
+MAX_DRILL_DOWNS = 3
 
 
 class State(TypedDict, total=False):
@@ -29,6 +39,7 @@ class State(TypedDict, total=False):
     forecast: dict
     checks: list
     blocked: bool
+    explanation: dict
     narrative: str
     report: str
 
@@ -36,6 +47,11 @@ class State(TypedDict, total=False):
 def _server():
     url = os.getenv("FINANCE_MCP_URL")
     if url:
+        if os.getenv("MCP_TOKEN"):
+            import httpx2
+            from mcp.client.streamable_http import streamable_http_client
+            return streamable_http_client(url, http_client=httpx2.AsyncClient(
+                headers={"Authorization": f"Bearer {os.environ['MCP_TOKEN']}"}, timeout=30))
         return url
     from week06_board_agent.finance_mcp_server import mcp
     return mcp
@@ -58,6 +74,21 @@ async def _call_all(calls: dict[str, tuple[str, dict]]) -> dict:
                 raise RuntimeError(f"{tool} failed: {r.content[0].text}")
             out[key] = tool_result(r)
     return out
+
+
+async def _drill_down_tools() -> list[dict]:
+    """Drill-down tool definitions, read from the MCP server, in the Messages API format."""
+    from week06_board_agent.finance_mcp_server import DRILL_DOWN_TOOLS
+    async with Client(_server()) as c:
+        return [{"name": t.name, "description": t.description, "input_schema": t.inputSchema}
+                for t in (await c.list_tools()).tools if t.name in DRILL_DOWN_TOOLS]
+
+
+def drill_down(name: str, args: dict):
+    from week06_board_agent.finance_mcp_server import DRILL_DOWN_TOOLS
+    if name not in DRILL_DOWN_TOOLS:
+        raise ValueError(f"{name} is not a drill-down tool")
+    return asyncio.run(_call_all({"r": (name, args)}))["r"]
 
 
 # ---------------- nodes ----------------
@@ -94,8 +125,11 @@ def analyse(state: State) -> State:
         a, b, l = _sum(d["actuals"], m, line=ln), _sum(d["budget"], m, line=ln), _sum(d["actuals_ly"], m, line=ln)
         table.append(dict(line=ln, actual=round(a), budget=round(b), last_year=round(l),
                           vs_budget=round(a - b), vs_ly_pct=round((a / l - 1) * 100, 1) if l else None))
-    rev = [t for t in table if t["line"].startswith("rev_")]
-    tot = {k: sum(t[k] for t in rev) for k in ("actual", "budget", "last_year")}
+    rev = [ln for ln in lines if ln.startswith("rev_")]
+    # Sum unrounded line values, then round once: rounding each line first makes the total drift by a dollar or two.
+    tot = {"actual": round(sum(_sum(d["actuals"], m, line=ln) for ln in rev)),
+           "budget": round(sum(_sum(d["budget"], m, line=ln) for ln in rev)),
+           "last_year": round(sum(_sum(d["actuals_ly"], m, line=ln) for ln in rev))}
     ly = {p["portfolio"]: p for p in d["portfolio_ly"]}
     ports = []
     for p in d["portfolio"]:
@@ -108,7 +142,7 @@ def analyse(state: State) -> State:
                                                       * 100, 1) if prev["receipts_ex_capital"] else None))
     return {"metrics": dict(lines=table, revenue=tot,
                             revenue_vs_ly_pct=round((tot["actual"] / tot["last_year"] - 1) * 100, 1),
-                            revenue_vs_budget=round(tot["actual"] - tot["budget"]), portfolios=ports)}
+                            revenue_vs_budget=tot["actual"] - tot["budget"], portfolios=ports)}
 
 
 def forecast(state: State) -> State:
@@ -144,8 +178,14 @@ def forecast(state: State) -> State:
 def check(state: State) -> State:
     checks, blocked = [], False
     m, f, d = state["metrics"], state["forecast"], state["data"]
+    as_of = date.fromisoformat(state["as_of"])
+    latest = max((r["month"] for r in d["actuals"]), default=None)
     if not d["actuals"]:
         checks.append("BLOCKING: no actuals returned for the current year")
+        blocked = True
+    elif as_of.day == calendar.monthrange(as_of.year, as_of.month)[1] and latest[:7] < f"{as_of:%Y-%m}":
+        checks.append(f"BLOCKING: the ledger has no actuals for {as_of:%B %Y} yet (month-end close not done), "
+                      "so year-to-date figures would be understated")
         blocked = True
     cap = next((l for l in m["lines"] if l["line"] == "rev_capital"), None)
     if cap and cap["budget"] > 0 and cap["actual"] == 0:
@@ -166,15 +206,91 @@ def check(state: State) -> State:
     return {"checks": checks, "blocked": blocked}
 
 
+EXPLAIN_SYSTEM = """You help a small charity's finance lead explain variances in the board pack.
+You are given the variances the checks flagged and the headline numbers. You may call the drill-down tools
+at most {max_calls} times in total, so pick the calls that best explain the largest variances.
+Then write one or two sentences per variance saying what explains it, citing the tool results (amounts, dates,
+funds). If the tools do not explain a variance, say so. Do not speculate beyond the data."""
+
+
+def explain(state: State, trace: Trace | None = None) -> State:
+    """The one bounded decision: Claude picks up to MAX_DRILL_DOWNS drill-down calls to explain variances."""
+    variances = [c for c in state["checks"] if not c.startswith("BLOCKING")]
+    if not variances:
+        return {"explanation": {"text": "", "calls": []}}
+    as_of = date.fromisoformat(state["as_of"])
+    calls = []
+
+    def run_tool(name, args):
+        span = trace.span(f"drill_down:{name}", input=args) if trace else contextlib.nullcontext({})
+        with span as s:
+            try:
+                out = drill_down(name, args)
+            except Exception as e:
+                out = {"error": str(e)}
+            s["output"] = out
+        calls.append({"tool": name, "args": args, "result": out})
+        return out
+
+    if config.LLM_MODE != "live":
+        # Labelled stand-in: a fixed choice of drill-downs, so the tool path still runs without a key.
+        lines = []
+        for p in state["metrics"]["portfolios"]:
+            if len(calls) < MAX_DRILL_DOWNS and p["change_pct"] is not None and p["change_pct"] < -15:
+                top = run_tool("largest_gifts", {"year": as_of.year - 1, "through_month": as_of.month,
+                                                 "portfolio": p["portfolio"], "limit": 3})
+                cap = [g for g in top if isinstance(g, dict) and g.get("is_capital")] if isinstance(top, list) else []
+                lines.append(f"{p['portfolio']}: " + (
+                    f"last year's largest gift was a ${cap[0]['amount']:,.0f} capital gift on {cap[0]['gift_date']}."
+                    if cap else "no single large gift explains the drop."))
+        if any("capital gifts this year" in v for v in variances) and len(calls) < MAX_DRILL_DOWNS:
+            funds = run_tool("receipts_breakdown", {"year": as_of.year, "by": "fund", "through_month": as_of.month})
+            cap_total = sum(r.get("capital", 0) for r in funds) if isinstance(funds, list) else 0
+            lines.append(f"Receipts by fund this year show ${cap_total:,.0f} of capital gifts.")
+        return {"explanation": {"text": "[OFFLINE STAND-IN] " + " ".join(lines), "calls": calls}}
+
+    tools = asyncio.run(_drill_down_tools())
+    payload = {"as_of": state["as_of"], "variances": variances, "revenue": state["metrics"]["revenue"],
+               "portfolios": state["metrics"]["portfolios"]}
+    messages = [{"role": "user", "content": json.dumps(payload)}]
+    for _ in range(MAX_DRILL_DOWNS + 1):
+        resp = llm.create("board_explain", run_id=trace.id if trace else None, max_tokens=4000,
+                          system=EXPLAIN_SYSTEM.format(max_calls=MAX_DRILL_DOWNS), tools=tools,
+                          tool_choice={"type": "auto" if len(calls) < MAX_DRILL_DOWNS else "none"},
+                          output_config={"effort": "low"}, messages=messages)
+        messages.append({"role": "assistant", "content": resp.content})
+        uses = [b for b in resp.content if b.type == "tool_use"]
+        if resp.stop_reason != "tool_use" or not uses:
+            break
+        results = []
+        for b in uses:
+            if len(calls) >= MAX_DRILL_DOWNS:
+                out, err = "drill-down limit reached; answer with what you have", True
+            else:
+                out = run_tool(b.name, b.input)
+                err = isinstance(out, dict) and "error" in out
+            results.append({"type": "tool_result", "tool_use_id": b.id, "content": json.dumps(out, default=str),
+                            "is_error": err})
+        messages.append({"role": "user", "content": results})
+    text = "".join(b.text for b in resp.content if b.type == "text")
+    return {"explanation": {"text": text, "calls": calls}}
+
+
 NARRATE_SYSTEM = """You write the one-paragraph executive summary for a small charity's board pack.
 Use only the numbers in the JSON you are given; do not calculate new ones or round differently.
 Plain English, no jargon, 120-170 words. Lead with the overall picture, then the main risk, then the forecast range."""
 
 
+def narrative_payload(state: State) -> dict:
+    """Everything the narrator may use. The Week 8 accuracy eval checks the narrative against this."""
+    return {"revenue": state["metrics"]["revenue"], "revenue_vs_ly_pct": state["metrics"]["revenue_vs_ly_pct"],
+            "revenue_vs_budget": state["metrics"]["revenue_vs_budget"], "issues": state["checks"],
+            "variance_explanations": (state.get("explanation") or {}).get("text", ""),
+            "forecast": state["forecast"]["windows"]}
+
+
 def narrate(state: State) -> State:
-    payload = {"revenue": state["metrics"]["revenue"], "revenue_vs_ly_pct": state["metrics"]["revenue_vs_ly_pct"],
-               "revenue_vs_budget": state["metrics"]["revenue_vs_budget"], "issues": state["checks"],
-               "forecast": state["forecast"]["windows"]}
+    payload = narrative_payload(state)
     r = state["metrics"]
     w = state["forecast"]["windows"]
 
@@ -213,27 +329,48 @@ def render(state: State) -> State:
     md += ["", "Expected = recurring giving + probability-weighted pipeline + last year's one-off giving in the same "
            f"window scaled by this year's growth excluding capital ({f['growth_ex_capital']}x).", "",
            "## Issues for the board"] + [f"- {c}" for c in state["checks"]]
+    ex = state.get("explanation") or {}
+    if ex.get("text"):
+        md += ["", "## What explains the variances", ex["text"], "",
+               "Drill-downs used: " + "; ".join(f"{c['tool']}({json.dumps(c['args'])})" for c in ex["calls"])]
     return {"report": "\n".join(md)}
 
 
-def build_graph():
+def _traced(name, fn, trace):
+    def node(state):
+        if trace is None:
+            return fn(state)
+        with trace.span(name, as_type="span", input=sorted(state)) as s:
+            out = fn(state)
+            s["output"] = {k: v for k, v in out.items() if k != "data"} if name != "render" else "report rendered"
+        return out
+    return node
+
+
+def build_graph(trace: Trace | None = None):
     g = StateGraph(State)
     for name, fn in [("fetch", fetch), ("analyse", analyse), ("forecast", forecast), ("check", check),
-                     ("narrate", narrate), ("render", render)]:
-        g.add_node(name, fn)
+                     ("explain", lambda s: explain(s, trace)), ("narrate", narrate), ("render", render)]:
+        g.add_node(name, _traced(name, fn, trace))
     g.set_entry_point("fetch")
     g.add_edge("fetch", "analyse")
     g.add_edge("analyse", "forecast")
     g.add_edge("forecast", "check")
-    g.add_conditional_edges("check", lambda s: "render" if s.get("blocked") else "narrate",
-                            {"render": "render", "narrate": "narrate"})
+    g.add_conditional_edges("check", lambda s: "render" if s.get("blocked") else "explain",
+                            {"render": "render", "explain": "explain"})
+    g.add_edge("explain", "narrate")
     g.add_edge("narrate", "render")
     g.add_edge("render", END)
     return g.compile()
 
 
 def board_view(as_of: str | None = None) -> State:
-    return build_graph().invoke({"as_of": as_of or str(config.AS_OF)})
+    as_of = as_of or str(config.AS_OF)
+    trace = Trace("board_view", input={"as_of": as_of}, metadata={"mode": config.LLM_MODE})
+    state = build_graph(trace).invoke({"as_of": as_of})
+    trace.end(output={"blocked": state.get("blocked", False), "checks": state.get("checks"),
+                      "drill_downs": [c["tool"] for c in (state.get("explanation") or {}).get("calls", [])]})
+    return {**state, "trace": str(trace.path)}
 
 
 if __name__ == "__main__":

@@ -11,15 +11,15 @@ The running project for the JHU x Great Learning **FDE Full Stack** track, built
 | Week | Learners | In this repo | Deploys to |
 |---|---|---|---|
 | 1 | Fork, deploy the vendor app unchanged, use it, profile the data, log defects | `week01_vendor_followup/` (deliberately buggy), answer key `instructor/week01_defects.md` | Render (`bw-vendor-followup`) |
-| 2 | Fix the defects; rebuild as select → draft (Claude, schema) → validate → review queue | `week02_workflow/` (`selection.py`, `drafting.py`, `pipeline.py`, `api.py`, `review_app.py`) | Render (`bw-api`) + Streamlit Cloud |
+| 2 | Fix the defects (1-8 graded, 9-10 bonus); rebuild as select → draft (Claude, schema) → validate → review queue | `week02_workflow/` (`selection.py`, `drafting.py`, `pipeline.py`, `api.py`); `review_app.py` is supplied pre-built | Render (`bw-api`) + Streamlit Cloud |
 | 3 | Cost model from real token logs; UAT with simulated staff; in-app feedback (v1.1) | `week03_04_value_adoption/cost_model.py`, `traffic_sim.py`; ratings in the review screen | same |
 | 4 | Adoption metrics, report, handoff | `week03_04_value_adoption/dashboard.py` | Streamlit Cloud |
-| 6 | Fix the contractor's MCP server; build the board view + 30/60/90 forecast agent (LangGraph + MCP) | `week06_board_agent/contractor_mcp_server.py` (broken), `finance_mcp_server.py` (fixed), `board_agent.py`; key `instructor/week06_mcp_defects.md` | Render (`bw-finance-mcp`, `/board-view` on `bw-api`) |
+| 6 | Fix the contractor's MCP server (it reads the mock Ledger API, where incidents are released); build the board view + 30/60/90 forecast agent (LangGraph + MCP) with one bounded node where Claude picks up to 3 drill-down tools to explain variances | `week06_board_agent/contractor_mcp_server.py` (broken), `finance_mcp_server.py` (fixed), `board_agent.py`; supplied: `FORECAST_METHOD.md`, `tests/test_board_numbers.py`; key `instructor/week06_mcp_defects.md` | Render (`bw-mock-api`, `bw-finance-mcp`, `/board-view` on `bw-api`) |
 | 7 | Tests, red-team, Docker, CI/CD with tests as a gate, rollback | `tests/`, `week07_ship/`, `Dockerfile`, `.github/workflows/ci.yml`, `render.yaml` | GitHub Actions → Render |
-| 8 | Read-only next-best-action agent (Claude Agent SDK), tracing, evals, release gate | `week08_nba_agent/agent.py`, `evals.py`, `bw/tracing.py` (Langfuse + local JSONL) | `/next-best-actions` on `bw-api` |
-| 9 | Fix the volunteer's child-update pipeline: consent gate, redaction, human review, audit | `week09_child_updates/volunteer_pipeline.py` (unsafe), `pipeline.py`, `review_app.py`; key `instructor/week09_child_update_defects.md` | Streamlit Cloud |
+| 8 | Trace the board agent and gate it on a board-totals-vs-ledger accuracy eval; read-only next-best-action agent (Claude Agent SDK), tracing, evals, release gate | `week08_nba_agent/agent.py`, `evals.py`, `board_evals.py`, `bw/tracing.py` (Langfuse + local JSONL) | `/next-best-actions` on `bw-api` |
+| 9 | Fix the volunteer's child-update pipeline: consent gate, redaction, photo step (strip location data, Claude flags other children), human review, audit | `week09_child_updates/volunteer_pipeline.py` (unsafe), `pipeline.py`, `review_app.py`; key `instructor/week09_child_update_defects.md` | Streamlit Cloud |
 
-Shared pieces: `data/` (schema, seeded generator, loader), `mock_api/` (the client's "DonorBase" CRM and "Ledger" API, with fault injection), `bw/` (config, DB, the single Claude wrapper that logs every call, tracing), `service.py` (the one API service).
+Shared pieces: `data/` (schema, seeded generator, loader, synthetic photos), `mock_api/` (the client's "DonorBase" CRM and "Ledger" API, with scheduled fault injection: `MOCK_FAULT_SCHEDULE`), `bw/ledger.py` (Ledger API client), `bw/` (config, DB, the single Claude wrapper that logs every call, tracing), `service.py` (the one API service).
 
 ## The data
 
@@ -29,7 +29,7 @@ Shared pieces: `data/` (schema, seeded generator, loader), `mock_api/` (the clie
 - Jan-Nov receipts are up 18.6% on last year
 - Ben Adeyemi's portfolio is down 28%, about 5% excluding a one-off 2025 capital gift
 
-Planted problems (answer key in `instructor/planted_problems.json` after seeding): 6 duplicate donors, 3 DAF grants double-counted as personal checks, the Nov 2026 appeal imported as `touchpoint`, 9 failing sponsorships, 14 unthanked gifts, 5 do-not-contact donors (2 major), a departed staff member still owning donors and tasks, a non-repeating capital gift, 6 children without photo consent, and 15 caregiver notes with sensitive details.
+Planted problems (answer key in `instructor/planted_problems.json` after seeding): 6 duplicate donors, 3 DAF grants double-counted as personal checks, the Nov 2026 appeal imported as `touchpoint`, 9 failing sponsorships, 14 unthanked gifts, 5 do-not-contact donors (2 major), a departed staff member still owning donors and tasks, a non-repeating capital gift, 6 children without photo consent, 15 caregiver notes with sensitive details, GPS data in every caregiver photo, and 9 photos showing other children.
 
 ## Run it locally (10 minutes)
 
@@ -39,7 +39,7 @@ pip install -r requirements.txt
 cp .env.example .env              # optional: add ANTHROPIC_API_KEY for live Claude calls
 export $(grep -v '^#' .env | xargs) # or set DATABASE_URL yourself (local Postgres or Supabase)
 python -m data.seed               # creates tables and loads the synthetic data
-pytest -q                         # 32 tests, offline, needs Postgres
+pytest -q                         # 46 tests, offline, needs Postgres
 ```
 
 ## Demo script (about 15 minutes)
@@ -48,22 +48,23 @@ pytest -q                         # 32 tests, offline, needs Postgres
 2. **Weeks 2-3, the workflow.** `uvicorn service:app --port 8000` and `streamlit run week02_workflow/review_app.py`. Pick Carla Mendes, generate this week's list, and open a draft: it shows the reason, merged duplicates and stale-owner flags. Approve one, edit one, reject one with feedback.
 3. **Week 3, UAT and value.** `python -m week03_04_value_adoption.traffic_sim --days 10 --max-drafts 30`, then `python -m week03_04_value_adoption.cost_model`.
 4. **Week 4, adoption.** `streamlit run week03_04_value_adoption/dashboard.py`: Grace Liu's usage drops off, and Ben rejects a third of drafts as "too formal". That's the adoption story.
-5. **Week 6, board view.** `python -m week06_board_agent.board_agent` (or `GET /board-view`). It shows +18.6% overall, Ben's -28% explained by the capital gift, the capital budget that never arrived, and the forecast against finance's spreadsheet. Then show `tests/test_mcp_servers.py`: the contractor server duplicates pledges on retry and can read child data, and the fixed one can't.
+5. **Week 6, board view.** `python -m week06_board_agent.board_agent` (or `GET /board-view`). It shows +18.6% overall, Ben's -28% explained by the capital gift, the capital budget that never arrived, and the forecast against finance's spreadsheet. "What explains the variances" lists the drill-down tools Claude chose (at most 3). Then show `tests/test_mcp_servers.py`: the contractor server duplicates pledges on retry, can read child data and fails when the ledger is flaky, and the fixed one doesn't. `MOCK_FAULTS=ledger_late python -m week06_board_agent.board_agent` shows the report blocking when month-end close is late.
 6. **Week 7, shipping.** Show a CI run, `render.yaml`, and the rollback drill in `week07_ship/README.md`.
-7. **Week 8, autonomous agent.** `python -m week08_nba_agent.agent --staff s_ben` and `python -m week08_nba_agent.evals --gate`. With a live key, this is where the agent visibly struggles with raw CRM data, and the evals catch it. Traces are in `traces/`, and in Langfuse if its keys are set.
-8. **Week 9, safeguarding.** Run `python -m week09_child_updates.volunteer_pipeline` and show an outbox row with a hospital visit and a surname. Then run `streamlit run week09_child_updates/review_app.py`, prepare updates, and show the redactions, the photo-consent handling, and the audit log.
+7. **Week 8, autonomous agent.** `python -m week08_nba_agent.agent --staff s_ben`, `python -m week08_nba_agent.evals --gate`, and `python -m week08_nba_agent.board_evals --gate` (board totals vs the ledger, and every number in Claude's text traced to its inputs; it caught a $1 rounding drift in the board total during the build). With a live key, this is where the agent visibly struggles with raw CRM data, and the evals catch it. Traces are in `traces/`, and in Langfuse if its keys are set.
+8. **Week 9, safeguarding.** Run `python -m week09_child_updates.volunteer_pipeline` and show an outbox row with a hospital visit and a surname. Then run `streamlit run week09_child_updates/review_app.py`, prepare updates, and show the redactions, the photo-consent handling, location data stripped from photos, the other-children photo check, and the audit log.
 
 ## Deploying (when ready)
 
 - **Database:** create a free Supabase project, then set `DATABASE_URL` to its session-pooler connection string and run `python -m data.seed` once.
-- **APIs:** in Render, go to New > Blueprint and select this repo. Set `DATABASE_URL`, `ANTHROPIC_API_KEY` and `APP_TOKEN` on each service.
+- **APIs:** in Render, go to New > Blueprint and select this repo. Set `DATABASE_URL`, `ANTHROPIC_API_KEY` and `APP_TOKEN` on each service. Point `bw-finance-mcp` at `bw-mock-api` (`LEDGER_API_URL`, `MOCK_API_KEY`), give it an `MCP_TOKEN`, and set `FINANCE_MCP_URL=https://<bw-finance-mcp host>/mcp` and the same `MCP_TOKEN` on `bw-api`.
 - **Streamlit apps:** deploy them on share.streamlit.io with secrets `API_URL`, `APP_TOKEN` and `DATABASE_URL` (the dashboard and the Week 9 review read the database directly).
 - **Langfuse:** create a free Cloud project and set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on `bw-api`.
 - **CI/CD:** see `week07_ship/README.md`.
 
 ## Known gaps in v0
 
-- Claude-written outputs have only been run in offline mode so far. Prompts, schema and code paths are in place; a live run is the next step, along with tuning the drafting prompt against `week07_ship/promptfooconfig.yaml`.
-- No deployment has been tested yet. The Docker image builds in CI but has not been built locally. When the MCP server is deployed over HTTP, it may need host settings for its DNS-rebinding protection.
-- Auth is a shared token (`APP_TOKEN`), and the dashboards read the database directly. That's fine for a course, but Week 9 should call it out.
+- Claude-written outputs have only been run in offline mode so far, including the Week 6 drill-down node and the Week 9 photo check. Prompts, schemas and code paths are in place; a live run is the next step, along with tuning the drafting prompt against `week07_ship/promptfooconfig.yaml`. Offline, the photo check marks photos "unchecked" for the reviewer and never "clear".
+- Nothing is deployed yet. Checked locally (Dec 14): the finance MCP server over streamable HTTP with a bearer token and Render-style host checks (wrong host gets 421, no token gets 401); the Docker image builds (1.5 GB) and the Agent SDK's bundled Claude Code starts inside it as a non-root user with Render free-tier limits (512 MB, 0.1 CPU) and reaches the API. A full live agent run inside that limit still needs a key. If it runs out of memory, run the agent as a CLI job instead of on `bw-api`.
+- Render free services sleep after 15 minutes idle, and the board view chains three of them (`bw-api` → `bw-finance-mcp` → `bw-mock-api`), so the first call after a sleep can take a minute or more.
+- Auth is a shared token (`APP_TOKEN`, `MCP_TOKEN`), and the dashboards read the database directly. That's fine for a course, but Week 9 should call it out.
 - Week 10 capstone kit (claims agent, new domain) is not built yet.

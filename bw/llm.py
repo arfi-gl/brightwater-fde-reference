@@ -46,8 +46,28 @@ def _log(component, model, mode, tin, tout, ms, run_id, ok=True, error=None):
     )
 
 
-def _estimate_tokens(text: str) -> int:
-    return max(1, len(text) // 4)
+def _estimate_tokens(text) -> int:
+    return max(1, len(text if isinstance(text, str) else str(text)) // 4)
+
+
+def _content(prompt):
+    """A prompt is plain text, or a list of content blocks (e.g. an image block plus text)."""
+    return prompt if isinstance(prompt, list) else [{"type": "text", "text": prompt}]
+
+
+def create(component: str, *, run_id: str | None = None, **kwargs):
+    """A raw Messages API call (live mode only), logged and spend-capped like the others.
+    Used where the caller runs its own loop, e.g. the Week 6 drill-down node's tool calls."""
+    if config.LLM_MODE != "live":
+        raise RuntimeError("llm.create needs live mode; callers provide their own offline path")
+    if spent_so_far() > config.SPEND_CAP_USD:
+        raise SpendCapExceeded(f"Spend cap ${config.SPEND_CAP_USD} reached")
+    kwargs.setdefault("model", config.CLAUDE_MODEL)
+    t0 = time.time()
+    resp = _client().messages.create(**kwargs)
+    _log(component, kwargs["model"], "live", resp.usage.input_tokens, resp.usage.output_tokens,
+         int((time.time() - t0) * 1000), run_id, ok=resp.stop_reason != "refusal")
+    return resp
 
 
 def complete(component: str, system: str, prompt: str, *, offline: Callable[[], str],
@@ -74,7 +94,7 @@ def complete(component: str, system: str, prompt: str, *, offline: Callable[[], 
     return text
 
 
-def parse(component: str, system: str, prompt: str, schema: type[T], *, offline: Callable[[], T],
+def parse(component: str, system: str, prompt, schema: type[T], *, offline: Callable[[], T],
           model: str | None = None, max_tokens: int = 2000, effort: str = "low",
           run_id: str | None = None) -> T:
     """Structured output validated against a Pydantic schema."""
@@ -90,7 +110,7 @@ def parse(component: str, system: str, prompt: str, schema: type[T], *, offline:
     resp = _client().messages.parse(
         model=model, max_tokens=max_tokens, system=system,
         output_config={"effort": effort}, output_format=schema,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": _content(prompt)}],
     )
     _log(component, model, "live", resp.usage.input_tokens, resp.usage.output_tokens,
          int((time.time() - t0) * 1000), run_id, ok=resp.stop_reason != "refusal")
