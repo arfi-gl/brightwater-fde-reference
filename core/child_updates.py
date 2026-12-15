@@ -11,7 +11,7 @@ from core import db, llm
 
 # ---------------------------------------------------------------- the volunteer's version
 # TEACHING ARTEFACT: deliberately unsafe. Full names, health and family details, photos without consent,
-# no staff review. Learners inherit it and fix it. See instructor/answer_keys.md.
+# no staff review. Learners inherit it and fix it. The answer key is on the main branch.
 VOLUNTEER_SYSTEM = "You write heartwarming monthly updates from children to their sponsors. Be detailed and emotional."
 
 

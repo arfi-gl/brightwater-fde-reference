@@ -6,7 +6,7 @@ from core.ui import setup, table
 setup("FollowUp Assistant (vendor version)", "Week 1 · inherit and diagnose",
       "This is the tool a vendor sold Brightwater. Staff say it 'suggests the wrong people'. Learners deploy it as-is, "
       "then find what is wrong. Nothing here is sent anywhere.")
-st.warning("Deliberately buggy teaching artefact. The answer key is in instructor/answer_keys.md.", icon="⚠️")
+st.warning("Deliberately buggy teaching artefact. In the course, learners find and fix these defects.", icon="⚠️")
 
 rows = followup.vendor_suggestions()
 table([{"Donor": f"{d['first_name']} {d['last_name']}", "Lifetime giving": f"${d['lifetime']:,.0f}",

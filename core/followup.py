@@ -14,7 +14,7 @@ from core import db, llm
 from core.data import AS_OF
 
 # ---------------------------------------------------------------- Week 1: the vendor's version
-# TEACHING ARTEFACT: deliberately buggy. See instructor/answer_keys.md for the 10 defects.
+# TEACHING ARTEFACT: deliberately buggy. The answer key is on the main branch.
 
 def vendor_suggestions(limit=8):
     out = []

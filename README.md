@@ -1,118 +1,64 @@
-# Brightwater: JHU x Great Learning FDE running project (reference build)
+# Brightwater: the FDE running project (demo)
 
-Reference build of the running project for both JHU x Great Learning FDE tracks. Brightwater Children's Trust is a
-**fictional** children's home in Eswatini. All donors, gifts and children are synthetic.
+This branch is a short pitch of the running project for the JHU x Great Learning Forward Deployed Engineer
+programme. It shows **what learners will build**, not the course itself.
 
-## Where to find what
+## The story
 
-This repo has two long-lived branches. Pick the one for what you need.
+Brightwater Children's Trust is a **fictional** children's home in Eswatini, funded almost entirely by individual
+donors. A year ago it paid a vendor for an AI "FollowUp Assistant" to draft thank-you and follow-up letters to
+donors. It doesn't work well, and staff have stopped trusting it.
 
-| You want | Branch | Where |
+Learners join Brightwater as forward-deployed engineers. They inherit the vendor's tool, find out why it fails,
+rebuild it properly, prove it is worth the money, and then build agents on top of it, with safeguards that a
+charity working with children needs. All donors, gifts and children are synthetic.
+
+Both tracks use the same story, the same data and the same planted problems. They differ in how they build.
+
+## Full Stack track: learners write the code
+
+| Week | What learners do | Demo page |
 |---|---|---|
-| A quick demo of the whole Full Stack running project in one app | `main` (this branch) | `Home.py`, `pages/`, `core/` (described below) |
-| The **PM track** kit: Langflow flows, starters, checks, Supabase SQL, Cloud Run deploy guide | `main` (this branch) | [`pm-kit/`](pm-kit/README.md) |
-| The **Full Stack course build**: the code learners inherit, fix and extend week by week | [`v0-full`](https://github.com/arfi-gl/brightwater-fde-reference/tree/v0-full) | see below |
+| 1 | Deploy the vendor's FollowUp Assistant and diagnose its 8 planted defects | 1 · Vendor app |
+| 2-3 | Rebuild it as a workflow: rules pick the donors, Claude drafts, code checks, a person approves | 2 · Follow-ups review |
+| 3-4 | Prove the value: cost per letter, monthly projection, who is really using it | 3 · Value and adoption |
+| 6 | Board view: income against budget and last year, a 30/60/90-day forecast; Claude only writes the summary | 4 · Board view |
+| 8 | A read-only agent that picks its own tools to suggest each donor's next best action, gated by evals | 5 · Next best action |
+| 9 | Fix a volunteer's unsafe child-update pipeline: consent, redaction and staff review | 6 · Child updates |
 
-### main: slim demo plus the PM kit
+## PM track: learners shape, test and govern, without code
 
-- **Slim Streamlit demo.** One app, one SQLite file, three Python packages. It shows every week of the Full Stack
-  story on one screen each, and runs offline with no API key. Deploy target: Streamlit Community Cloud. This is for
-  demos and reviews, not what Full Stack learners work in.
-- **PM Langflow kit** in [`pm-kit/`](pm-kit/README.md). The flows PM learners test, fix and deploy (vendor
-  FollowUp Assistant, Week 2 fixed steps, Week 5 agent, Ledgerline capstone), the learner starter flows and
-  10-case check tables, demo material, the Supabase schema, the widget relay, and the hosting guide
-  ([Google Cloud Run + Supabase](pm-kit/deploy/cloud-run-supabase.md)).
+PM learners work in Langflow, a visual flow builder, with Claude as their helper.
 
-### v0-full: the Full Stack course build
+| Week | What learners do |
+|---|---|
+| 1 | Use the vendor's flow and write the defect list ([screenshot](docs/pm/pm_w1_canvas.png)) |
+| 2 | Rebuild it as fixed steps with a check step and a person who sends, then deploy it as a chat page ([screenshot](docs/pm/pm_w2_canvas.png)) |
+| 3-4 | Value case, user acceptance testing and adoption, from the Week 2 flow's usage and cost logs |
+| 5 | Build a small agent with two tools that can draft but never approve ([screenshot](docs/pm/pm_w5_canvas.png)), and run a readiness review of the vendor's child-update pipeline |
 
-The full course stack: Postgres, a FastAPI mock API, MCP servers, LangGraph, the Claude Agent SDK, Langfuse,
-Docker and GitHub Actions. It holds:
+![The Week 2 PM flow in Langflow](docs/pm/pm_w2_canvas.png)
 
-- the weekly code (`week01_vendor_followup` with its planted defects through `week09_child_updates`), with
-  shared data in `data/` and `bw/`;
-- `starters/`: `python -m starters.make_starter --week N` builds the learner starter for week N (functions stubbed
-  as TODOs, a `MILESTONE.md`, output-only self-checks in `checks/`);
-- `demos/`: the small scripts the GL hands-on technique demos use;
-- `personas/`: the Luke Harmon persona chat (Streamlit) used for Week 1 scoping;
-- `instructor/`: answer keys.
-
-To get it:
-
-```bash
-git clone -b v0-full https://github.com/arfi-gl/brightwater-fde-reference.git
-```
-
-or, in a clone you already have, `git fetch origin v0-full && git switch v0-full`. Its README explains how to run
-it and how learners use it.
-
-**Before learners get access:** the `instructor/` folders (on both branches) and `pm-kit/instructor/` hold answer
-keys and should move to a private repo.
-
-## The slim demo on main: what is in it
-
-| Page | Course weeks | What it shows |
-|---|---|---|
-| Home | | The story, the data, offline/live status, a reset button |
-| 1 · Vendor app | Week 1 | The vendor's FollowUp Assistant, with 8 planted defects to diagnose |
-| 2 · Follow-ups review | Weeks 2-3 | The rebuilt workflow: rules pick donors, Claude drafts, code checks, a person approves |
-| 3 · Value and adoption | Weeks 3-4 | Cost per letter, monthly projection, and who is really using it |
-| 4 · Board view | Week 6 | Board tables and a 30/60/90-day forecast; Claude only writes the summary |
-| 5 · Next best action | Week 8 | A read-only agent that chooses its own tool calls, plus a 10-case eval gate |
-| 6 · Child updates | Week 9 | A volunteer's unsafe pipeline, and the fixed one with consent, redaction and review |
-
-## How the code is laid out
-
-```
-Home.py, pages/       the Streamlit screens (no business logic)
-core/data.py          builds the synthetic data, with the planted problems
-core/db.py            SQLite helpers; creates and seeds brightwater.db on first run
-core/llm.py           the only place that calls Claude; logs tokens and cost; offline stand-in
-core/followup.py      Week 1 vendor code (buggy) and the Weeks 2-3 workflow
-core/value.py         Weeks 3-4 cost and adoption numbers
-core/board.py         Week 6 board view and forecast
-core/nba.py           Week 8 agent loop, tools and evals
-core/child_updates.py Week 9 volunteer version and fixed pipeline
-tests/                7 fast tests (run offline)
-instructor/           answer keys: move to a private repo before learners see this
-```
-
-## Run it on your laptop
+## Run the demo
 
 You need Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/arfi-gl/brightwater-fde-reference.git
+git clone -b demo https://github.com/arfi-gl/brightwater-fde-reference.git
 cd brightwater-fde-reference
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run Home.py
 ```
 
-Your browser opens at http://localhost:8501. With no API key, the app runs in **offline mode**: everything works,
-and Claude's text is replaced by a clearly labelled stand-in. Nothing costs money.
+Your browser opens at http://localhost:8501. The data is built on first run. With no API key the app runs in
+**offline mode**: every page works and Claude's text is replaced by a clearly labelled stand-in, so nothing costs
+money. To use real Claude, run `export ANTHROPIC_API_KEY=...` before starting the app.
 
-**To use real Claude**, get an API key from the Claude Console (console.anthropic.com), then either:
+## The full builds
 
-- set it in your terminal before starting the app: `export ANTHROPIC_API_KEY=...` (Windows: `set ANTHROPIC_API_KEY=...`), or
-- copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and put the key there. That file is git-ignored.
+This branch is deliberately small. The full material lives on other branches:
 
-The default model is `claude-haiku-5-5` (the agent on page 5 uses `claude-sonnet-5-5`). The app stops calling
-Claude once it has spent $2; change that with `SPEND_CAP_USD`.
-
-The **Reset** button on the home page puts all data back to the starting point. You can also delete `brightwater.db`.
-
-## Deploy it (Streamlit Community Cloud, free)
-
-1. Sign in at share.streamlit.io with GitHub and allow it to see `arfi-gl/brightwater-fde-reference`.
-2. Click **Create app**, pick the repo, branch `main`, main file `Home.py`, and **Deploy**.
-3. Optional, for live Claude: in the app's **Settings > Secrets**, paste `ANTHROPIC_API_KEY = "..."` and save.
-4. Share the URL. Note that the demo database resets whenever the app restarts, which is fine for a prototype.
-
-## Tests
-
-```bash
-python -m pytest -q
-```
-
-GitHub Actions runs the same tests on every push (`.github/workflows/ci.yml`).
+- [`main`](https://github.com/arfi-gl/brightwater-fde-reference/tree/main): this demo app with tests, plus the
+  complete PM Langflow kit (all flows, learner starters, self-checks, Supabase schema, hosting guide).
+- [`v0-full`](https://github.com/arfi-gl/brightwater-fde-reference/tree/v0-full): the Full Stack course build
+  learners actually work in (Postgres, FastAPI, MCP, LangGraph, Claude Agent SDK, weekly starters).
