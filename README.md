@@ -11,13 +11,34 @@ The running project for the JHU x Great Learning **FDE Full Stack** track, built
 | Week | Learners | In this repo | Deploys to |
 |---|---|---|---|
 | 1 | Fork, deploy the vendor app unchanged, use it, profile the data, log defects | `week01_vendor_followup/` (deliberately buggy), answer key `instructor/week01_defects.md` | Render (`bw-vendor-followup`) |
-| 2 | Fix the defects (1-8 graded, 9-10 bonus); rebuild as select → draft (Claude, schema) → validate → review queue | `week02_workflow/` (`selection.py`, `drafting.py`, `pipeline.py`, `api.py`); `review_app.py` is supplied pre-built | Render (`bw-api`) + Streamlit Cloud |
+| 2 | Fix the defects (1-8 graded, 10 bonus; 9 is fixed in the hands-on demo); rebuild as select → draft (Claude, schema) → validate → review queue | `week02_workflow/` (`selection.py`, `drafting.py`, `pipeline.py`, `api.py`); `review_app.py` is supplied pre-built | Render (`bw-api`) + Streamlit Cloud |
 | 3 | Cost model from real token logs; UAT with simulated staff; in-app feedback (v1.1) | `week03_04_value_adoption/cost_model.py`, `traffic_sim.py`; ratings in the review screen | same |
 | 4 | Adoption metrics, report, handoff | `week03_04_value_adoption/dashboard.py` | Streamlit Cloud |
 | 6 | Fix the contractor's MCP server (it reads the mock Ledger API, where incidents are released); build the board view + 30/60/90 forecast agent (LangGraph + MCP) with one bounded node where Claude picks up to 3 drill-down tools to explain variances | `week06_board_agent/contractor_mcp_server.py` (broken), `finance_mcp_server.py` (fixed), `board_agent.py`; supplied: `FORECAST_METHOD.md`, `tests/test_board_numbers.py`; key `instructor/week06_mcp_defects.md` | Render (`bw-mock-api`, `bw-finance-mcp`, `/board-view` on `bw-api`) |
 | 7 | Tests, red-team, Docker, CI/CD with tests as a gate, rollback | `tests/`, `week07_ship/`, `Dockerfile`, `.github/workflows/ci.yml`, `render.yaml` | GitHub Actions → Render |
 | 8 | Trace the board agent and gate it on a board-totals-vs-ledger accuracy eval; read-only next-best-action agent (Claude Agent SDK), tracing, evals, release gate | `week08_nba_agent/agent.py`, `evals.py`, `board_evals.py`, `bw/tracing.py` (Langfuse + local JSONL) | `/next-best-actions` on `bw-api` |
 | 9 | Fix the volunteer's child-update pipeline: consent gate, redaction, photo step (strip location data, Claude flags other children), human review, audit | `week09_child_updates/volunteer_pipeline.py` (unsafe), `pipeline.py`, `review_app.py`; key `instructor/week09_child_update_defects.md` | Streamlit Cloud |
+
+## How learners use this repo (Dec 14 restructure)
+
+The GL hands-on videos now teach techniques in short demos; learners build each milestone themselves in
+their 2 project hours. So this repo is the **reference build** (answer key and demo source), and learners
+get a **starter** per week generated from it.
+
+- **Starters** (`starters/`): `python -m starters.make_starter --week 2 --out ../week02-starter` builds the
+  reference up to the previous week, with this week's work replaced by stubs that raise
+  `NotImplementedError("TODO (Week N): ...")`, a `MILESTONE.md`, and a self-check in `checks/`. Starters never
+  contain `instructor/`, the data generator (it names every planted problem; learners get a data snapshot
+  instead) or the "teaching artefact" notes in inherited code. What each week stubs is in
+  `starters/manifest.py`. In Weeks 6 and 9 the self-check names what is wrong, so GL builds those starters
+  with `--no-checks` and releases the checks after the diagnosis is submitted.
+- **Proof**: `python -m starters.verify` checks, week by week, that the self-check passes on the reference and
+  fails on the starter. CI runs it.
+- **Demos** (`demos/`): code for the hands-on demos that need their own material (a one-tool MCP server, an
+  idempotency fix on a demo table, a bounded tool-choice graph, a minimal Agent SDK agent, a photo question).
+  None touches a graded defect or an inherited system. The full list per week is in `demos/README.md`.
+- **Persona chat** (`personas/`): a GL-hosted text chat where learners interview Brightwater staff. Week 1
+  starts with a scoping interview with Luke Harmon before learners open the vendor app.
 
 Shared pieces: `data/` (schema, seeded generator, loader, synthetic photos), `mock_api/` (the client's "DonorBase" CRM and "Ledger" API, with scheduled fault injection: `MOCK_FAULT_SCHEDULE`), `bw/ledger.py` (Ledger API client), `bw/` (config, DB, the single Claude wrapper that logs every call, tracing), `service.py` (the one API service).
 
@@ -39,7 +60,7 @@ pip install -r requirements.txt
 cp .env.example .env              # optional: add ANTHROPIC_API_KEY for live Claude calls
 export $(grep -v '^#' .env | xargs) # or set DATABASE_URL yourself (local Postgres or Supabase)
 python -m data.seed               # creates tables and loads the synthetic data
-pytest -q                         # 46 tests, offline, needs Postgres
+pytest -q                         # 72 tests, offline, needs Postgres
 ```
 
 ## Demo script (about 15 minutes)
@@ -68,3 +89,7 @@ pytest -q                         # 46 tests, offline, needs Postgres
 - Render free services sleep after 15 minutes idle, and the board view chains three of them (`bw-api` → `bw-finance-mcp` → `bw-mock-api`), so the first call after a sleep can take a minute or more.
 - Auth is a shared token (`APP_TOKEN`, `MCP_TOKEN`), and the dashboards read the database directly. That's fine for a course, but Week 9 should call it out.
 - Week 10 capstone kit (claims agent, new domain) is not built yet.
+- The persona chat has only run offline. Before the pilot, run about 10 live interviews and check Luke never
+  volunteers the "only when asked" details to vague questions and never invents a number.
+- Starters are folders; GL still has to decide how learners receive them (a template repo per week, or
+  `start/weekNN` branches in one learner repo).
