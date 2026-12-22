@@ -21,6 +21,10 @@ with pm:
     st.caption("Product managers. No code: they test, fix and deploy Langflow flows with Claude as their helper.")
     st.markdown("| Week | What learners do |\n|---|---|\n| 1 | Use the vendor's flow as staff would and write the defect list |\n| 2 | Rebuild it as fixed steps with a check step; a person sends; publish a chat page |\n| 3-4 | Value case, user testing and adoption from the flow's own logs |\n| 5A | An agent that can draft but never approve, enforced by the database |\n| 5B | Readiness review of the vendor's live child-update pipeline, from its logs |\n| 6 | Capstone: fix a software company's support-triage flow |\n")
 
+st.info("Built backwards: we built this running project first, then set the lectures and hands-on to teach exactly "
+        "what each milestone needs. On every page, open \"Built backwards: how this milestone is taught\" to see "
+        "the JHU lecture chunks (concepts) and GL hands-on demos (techniques) behind what is on screen.", icon="🧭")
+
 st.subheader("The data")
 c = st.columns(4)
 c[0].metric("Donors", db.one("select count(*) n from donors")["n"])

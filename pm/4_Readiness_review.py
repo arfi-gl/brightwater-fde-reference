@@ -4,11 +4,13 @@ from collections import Counter
 import streamlit as st
 
 from core.ui import pm_csv, setup, table
+from core.teaching import how_taught
 
 setup("Readiness review of a live pipeline", "PM track · Week 5, part B · Production literacy",
       "The vendor also runs a pipeline that drafts monthly updates about each child for their sponsor. Learners "
       "don't get the code. They get a month of its run logs and the open incidents, and write a production-readiness "
       "review: how much autonomy, where a person must approve, and what engineering must prove first.")
+how_taught("pm4")
 
 runs, incidents = pm_csv("child_update_runs.csv"), pm_csv("incidents.csv")
 sensitive = re.compile(r"hospital|ARV|court|counsel|biological mother", re.I)

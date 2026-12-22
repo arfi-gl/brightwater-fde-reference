@@ -2,10 +2,12 @@ import streamlit as st
 
 from core import board
 from core.ui import setup, table
+from core.teaching import how_taught
 
 setup("Board view and forecast", "Week 6 · a fixed sequence of steps",
       "Code fetches the numbers, computes the board tables and a 30/60/90-day receipts forecast, and runs checks. "
       "Claude only writes the summary paragraph, from numbers it is given.")
+how_taught("fs4")
 st.code("fetch -> analyse -> forecast -> check -> summary (skipped if a check blocks) -> report", language=None)
 
 if st.button("Build board view", type="primary") or "board" in st.session_state:

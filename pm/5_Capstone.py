@@ -3,11 +3,13 @@ from collections import Counter
 import streamlit as st
 
 from core.ui import pm_csv, screenshot, setup
+from core.teaching import how_taught
 
 setup("Capstone: Ledgerline TriageBot", "PM track · Week 6 · Capstone",
       "A new client in a new domain, to prove the skills transfer. Ledgerline, a fictional B2B software company, "
       "runs a support-triage flow that sets each ticket's priority and drafts a reply. Support agents have stopped "
       "trusting it. Learners diagnose it from its logs, fix it, redeploy it and present to the client.")
+how_taught("pm5")
 
 screenshot("pm_cap_canvas.png", "The inherited triage flow in Langflow.")
 

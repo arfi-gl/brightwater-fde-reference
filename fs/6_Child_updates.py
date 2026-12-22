@@ -5,10 +5,12 @@ import streamlit as st
 from core import child_updates as cu
 from core import db
 from core.ui import setup, table
+from core.teaching import how_taught
 
 setup("Sponsor child updates", "Week 9 · fix what a volunteer built",
       "A volunteer built a weekend pipeline that writes monthly updates about each child and emails them straight to "
       "sponsors. Learners find what is unsafe and rebuild it with consent checks, redaction and staff review.")
+how_taught("fs6")
 
 tab1, tab2 = st.tabs(["Volunteer's version (unsafe)", "Fixed pipeline"])
 with tab1:

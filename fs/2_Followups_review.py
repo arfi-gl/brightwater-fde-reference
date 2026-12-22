@@ -4,10 +4,12 @@ import streamlit as st
 
 from core import db, followup
 from core.ui import setup, table
+from core.teaching import how_taught
 
 setup("Donor follow-ups", "Weeks 2-3 · rebuild as a workflow",
       "Rules pick who needs a follow-up and why. Claude drafts the letter from verified facts only. "
       "Code checks the draft. A staff member approves, edits or rejects. Only then does anything reach the outbox.")
+how_taught("fs2")
 
 staff = {"All": None, "Carla Mendes": "s_carla", "Ben Adeyemi": "s_ben", "Grace Liu": "s_grace", "Luke Harmon": "s_luke"}
 c1, c2, c3 = st.columns([2, 1, 1])

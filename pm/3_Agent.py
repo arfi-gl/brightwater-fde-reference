@@ -2,10 +2,12 @@ import streamlit as st
 
 from core import followup
 from core.ui import screenshot, setup, table
+from core.teaching import how_taught
 
 setup("An agent that can draft but never approve", "PM track · Week 5, part A · Production literacy",
       "Learners turn the workflow into a small agent with two tools: one reads donor data, one saves a draft for "
       "review. The agent decides when to use them. The lesson: the prompt guides the agent; the permissions stop it.")
+how_taught("pm3")
 
 screenshot("pm_w5_canvas.png", "The Week 5 reference agent in Langflow: a Claude agent with two database tools.")
 

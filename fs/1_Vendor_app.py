@@ -2,10 +2,12 @@ import streamlit as st
 
 from core import followup
 from core.ui import persona_interview, setup, table
+from core.teaching import how_taught
 
 setup("FollowUp Assistant (vendor version)", "Week 1 · inherit and diagnose",
       "This is the tool a vendor sold Brightwater. Staff say it 'suggests the wrong people'. Learners deploy it as-is, "
       "then find what is wrong. Nothing here is sent anywhere.")
+how_taught("fs1")
 persona_interview()
 
 st.subheader("Then use the vendor's tool")

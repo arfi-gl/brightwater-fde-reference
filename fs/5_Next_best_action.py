@@ -2,10 +2,12 @@ import streamlit as st
 
 from core import db, llm, nba
 from core.ui import setup, table
+from core.teaching import how_taught
 
 setup("Next best action agent", "Week 8 · an agent that chooses its own steps",
       "Claude decides which read-only CRM tools to call, and when it has enough evidence, then recommends one action "
       "per donor. Because it is free to reason, it can also be wrong, so a 10-case eval gates every release.")
+how_taught("fs5")
 if not llm.live():
     st.caption("Offline, the agent is replaced by the Week 2 rules, so the evals pass. With a key, the real agent runs "
                f"on {llm.MODEL_LARGE} and you can watch where it slips.")

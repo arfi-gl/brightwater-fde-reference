@@ -17,6 +17,8 @@ Both tracks use the same story, the same data and the same planted problems. The
 
 The demo app has one section per track, with a page for each step. Everything works offline.
 
+The project was built backwards: the running project came first, then the lectures and hands-on were set to teach what each milestone needs. Every page has a **Built backwards** panel that lists the JHU lecture chunks (concepts) and Great Learning hands-on demos (techniques) behind what is on screen, taken from the master sheet shared with JHU (`core/teaching.py`).
+
 ## Full Stack track: learners write the code
 
 | Week | What learners do | Demo page |

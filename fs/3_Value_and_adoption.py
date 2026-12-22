@@ -2,10 +2,12 @@ import streamlit as st
 
 from core import llm, value
 from core.ui import setup, table
+from core.teaching import how_taught
 
 setup("Value and adoption", "Weeks 3-4 · prove it is worth it",
       "What does each letter cost, what would a month cost, and are staff actually using it? "
       "Learners replace the assumptions with numbers from their own pilot.")
+how_taught("fs3")
 
 c = value.cost_per_letter()
 st.subheader("Cost per letter")

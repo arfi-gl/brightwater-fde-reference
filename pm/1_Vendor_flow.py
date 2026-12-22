@@ -1,10 +1,12 @@
 import streamlit as st
 
 from core.ui import persona_interview, screenshot, setup, table
+from core.teaching import how_taught
 
 setup("Test the vendor's flow", "PM track · Week 1 · Becoming an FDE",
       "PM learners open the vendor's FollowUp Assistant in Langflow and use it the way Brightwater staff would. "
       "They don't read code. They judge the system by how it behaves and write a defect list in business terms.")
+how_taught("pm1")
 
 persona_interview()
 

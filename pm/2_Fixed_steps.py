@@ -2,11 +2,13 @@ import streamlit as st
 
 from core import db, followup, value
 from core.ui import screenshot, setup, table
+from core.teaching import how_taught
 
 setup("Rebuild it as fixed steps", "PM track · Weeks 2-4 · From problem to prototype, then prove it",
       "Learners rebuild the flow, with Claude's help, as fixed steps: rules choose the donors, Claude drafts from "
       "verified facts, a second step checks every draft, and a person still sends. They deploy it on their own "
       "Langflow and publish it as a staff chat page.")
+how_taught("pm2")
 
 screenshot("pm_w2_canvas.png", "The Week 2 reference flow in Langflow.")
 
